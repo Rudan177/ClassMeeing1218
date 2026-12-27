@@ -1267,45 +1267,51 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
 
 /* ============================================================
-   第 13 页：标题下方每一段文字依次「放大出现 → 缩小归位」，再显示下一段
+   第 13 页：常规入场 → 倒数第二段（寄语）出现时上方全部缩小、寄语放大
+              → 最后“谢谢大家”从下方升上来
    ============================================================ */
-#s12 .end-lines p,
-#s12 .end-wish,
-#s12 .end-thanks{opacity:0;transform-origin:50% 50%;will-change:transform,opacity,filter}
-#s12 .end-lines p{position:relative;z-index:2}
-#s12 .end-wish{z-index:3}
-#s12 .end-thanks{z-index:3}
-
-#s12.is-active .end-lines p:nth-child(1){animation:paraBig .95s cubic-bezier(.22,1,.36,1) .65s both}
-#s12.is-active .end-lines p:nth-child(2){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 1.60s both}
-#s12.is-active .end-lines p:nth-child(3){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 2.55s both}
-#s12.is-active .end-lines p:nth-child(4){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 3.50s both}
-#s12.is-active .end-wish{animation:paraBigWish 1s cubic-bezier(.22,1,.36,1) 4.45s both}
-#s12.is-active .end-thanks{animation:paraBigThanks 1s cubic-bezier(.22,1,.36,1) 5.50s both}
-
-/* 四句释义：放大到 1.5 倍出现，停一下，再缩回正常大小 */
-@keyframes paraBig{
-  0%{opacity:0;transform:scale(1.75);filter:blur(16px)}
-  30%{opacity:1;transform:scale(1.5);filter:blur(0)}
-  58%{opacity:1;transform:scale(1.5);filter:blur(0)}
-  100%{opacity:1;transform:scale(1);filter:blur(0)}
+#s12 .end-top{
+  display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,26px);
+  transform-origin:50% 42%;will-change:transform,opacity,filter;position:relative;z-index:2;
 }
-/* 寄语：放大到 1.38 倍出现，再缩回 */
-@keyframes paraBigWish{
-  0%{opacity:0;transform:scale(1.62);filter:blur(18px)}
-  30%{opacity:1;transform:scale(1.38);filter:blur(0)}
-  58%{opacity:1;transform:scale(1.38);filter:blur(0)}
-  100%{opacity:1;transform:scale(1);filter:blur(0)}
+/* 标题字稍快一点收完，把时间让给下面 */
+#s12.is-active .end-title .ch{animation-duration:1.05s;animation-delay:calc(.15s + var(--c) * .055s)}
+
+/* 四句释义：按常规的淡入上浮依次出现（无放大缩小特效） */
+#s12 .end-lines p{opacity:0}
+#s12.is-active .end-lines p:nth-child(1){animation:riseIn .9s var(--ease) 1.00s both}
+#s12.is-active .end-lines p:nth-child(2){animation:riseIn .9s var(--ease) 1.12s both}
+#s12.is-active .end-lines p:nth-child(3){animation:riseIn .9s var(--ease) 1.24s both}
+#s12.is-active .end-lines p:nth-child(4){animation:riseIn .9s var(--ease) 1.36s both}
+
+/* 寄语（倒数第二段）出现的同时，上面的标题和四句释义整体缩小、稍退后 */
+#s12.is-active .end-top{animation:endTopShrink 1.05s cubic-bezier(.22,1,.36,1) 1.56s both}
+@keyframes endTopShrink{
+  0%{transform:scale(1) translate3d(0,0,0);opacity:1;filter:blur(0)}
+  100%{transform:scale(.8) translate3d(0,-6px,0);opacity:.86;filter:blur(.5px)}
 }
-/* 谢谢大家：放大到约 1.95 倍出现，再缩回 */
-@keyframes paraBigThanks{
-  0%{opacity:0;transform:scale(2.4);filter:blur(14px)}
-  30%{opacity:1;transform:scale(1.95);filter:blur(0)}
-  58%{opacity:1;transform:scale(1.95);filter:blur(0)}
-  100%{opacity:1;transform:scale(1);filter:blur(0)}
+
+/* 寄语：先按常规方式淡入上浮出现，随后放大成为焦点 */
+#s12 .end-wish{opacity:0;transform-origin:50% 50%;will-change:transform,opacity,filter;z-index:3}
+#s12.is-active .end-wish{animation:wishFocus 1.85s cubic-bezier(.22,1,.36,1) 1.56s both}
+@keyframes wishFocus{
+  0%{opacity:0;transform:translate3d(0,24px,0) scale(.97);filter:blur(10px);text-shadow:0 0 0 rgba(4,52,50,0)}
+  26%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);text-shadow:0 0 0 rgba(4,52,50,0)}
+  42%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);text-shadow:0 0 0 rgba(4,52,50,0)}
+  100%{opacity:1;transform:scale(1.3);filter:blur(0);text-shadow:0 10px 36px rgba(4,52,50,.20)}
+}
+
+/* 谢谢大家：最后从下方升上来 */
+#s12 .end-thanks{opacity:0;z-index:3;will-change:transform,opacity,filter}
+#s12.is-active .end-thanks{animation:thanksRise 1s cubic-bezier(.22,1,.36,1) 3.34s both}
+@keyframes thanksRise{
+  0%{opacity:0;transform:translate3d(0,58px,0) scale(.94);filter:blur(10px)}
+  60%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:none;filter:blur(0)}
 }
 @media (prefers-reduced-motion:reduce){
   #s12 .end-lines p,#s12 .end-wish,#s12 .end-thanks{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+  #s12 .end-top{animation:none!important;transform:none!important;opacity:1!important;filter:none!important}
 }
 .tool-ico img.doubao-face{width:86%;height:86%;object-fit:cover;border-radius:50%;display:block;box-shadow:0 2px 8px rgba(4,52,50,.18)}
 </style>
@@ -1641,6 +1647,7 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
 <section class="slide ending" data-tone="a" id="s12">
   <div class="slide-inner">
+    <div class="end-top" id="endTop">
     <h2 class="end-title" aria-label="在立德立德 向朝阳而行" data-serif>
       <span class="line" aria-hidden="true"><span class="ch" style="--c:0">在</span><span class="ch" style="--c:1">立</span><span class="ch" style="--c:2">德</span><span class="ch" style="--c:3">立</span><span class="ch" style="--c:4">德</span></span>
       <span class="line" aria-hidden="true"><span class="ch" style="--c:5">向</span><span class="ch" style="--c:6">朝</span><span class="ch" style="--c:7">阳</span><span class="ch" style="--c:8">而</span><span class="ch" style="--c:9">行</span></span>
@@ -1651,6 +1658,7 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
       <p data-reveal style="--i:2"><b>六星闪耀</b>，是每个同学都不放弃发光；</p>
       <p data-reveal style="--i:3"><b>朝阳</b>，是校址，也是我们迎着光、向上长的模样。</p>
     </div>
+    </div><!-- /.end-top -->
     <p class="end-wish" data-reveal style="--i:4">新的一年，不必和别人比，只和昨天的自己比。<br>愿我们班，<em>星光成炬，向阳而生</em>。</p>
     <p class="end-thanks" data-reveal style="--i:5">谢谢大家</p>
   </div>
