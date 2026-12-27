@@ -2,21 +2,18 @@
 
 初中主题班会「立德启新程 六星耀朝阳」的 HTML 演示、运动会混剪与演讲稿（九（3）班 · 2026年12月28日）。
 
-## 在线观看（GitHub Pages · HTTPS）
+## 一键打开（Windows · 只打开本地页面）
 
-**https://rudan177.github.io/ClassMeeing1218/**
+`小程序/一键打开班会.exe` 是 35 KB 的原生 Win32 小程序（C 语言 + ShellExecuteW，不用 Electron、不用安装任何运行时，也无需打包）：
 
-直接打开域名即可，不用输入 `index.html`；GitHub Pages 自动提供 HTTPS（443 端口）。
+- 双击后用系统默认浏览器打开**本地**的 `index.html`，不联网、不走 GitHub Pages，速度就是本地文件的速度；
+- exe 与 `index.html` 同目录，或放在班会文件夹的任意子目录（如原来的 `小程序` 文件夹，会向上找一级）都能直接打开；
+- 如果把 exe 单独拷到桌面等找不到 `index.html` 的地方，会弹窗提示放回班会文件夹，不会去开网页；
+- 源码见 `小程序/launcher.c`。
 
-## 一键打开（Windows）
+## 在线地址（GitHub Pages · HTTPS 443）
 
-`小程序/一键打开班会.exe` 是 35 KB 的原生 Win32 小程序（C 语言 + ShellExecuteW，不用 Electron、不用安装任何运行时）：
-
-- 双击后调用系统默认浏览器打开页面；
-- 如果 exe 所在目录或上一级目录有 `index.html`，打开本地页面（离线可用）；
-- 否则打开 GitHub Pages 的 HTTPS 地址；
-- 不需要打包，把 exe 拷到桌面也能单独用。
-- 源码见 `小程序/launcher.c`；另附 `一键打开班会.url` 快捷方式作为备用。
+仅作为备份/分享用：**https://rudan177.github.io/ClassMeeing1218/** ，直接访问域名即可，不需要输入 `index.html`。
 
 ## 本地观看
 
@@ -39,8 +36,7 @@ index.html             主演示（原 班会演示.html）
 使用说明.md            详细操作与修改说明
 README.md
 小程序/
-  一键打开班会.exe       Windows 一键打开小程序（35 KB，原生 Win32）
-  一键打开班会.url      备用：Internet 快捷方式
+  一键打开班会.exe       Windows 一键打开本地页面（35 KB，原生 Win32）
   launcher.c            小程序源码
 Resources/
   剪辑/                时间轴与入口页用到的视频、照片
