@@ -385,7 +385,7 @@ main{
     return list[k];
   }
 
-  /* 逐位抽取；已抽中的人不再进入候选 */
+  /* 长按：按序列逐位抽取；已抽中的人不再进入候选 */
   function pickNext(){
     var rem = remaining();
     if (!rem.length) return null;
@@ -400,7 +400,7 @@ main{
     }
     return uniform(rem);
   }
-  /* 随机抽取：只在剩下的人里等概率选取 */
+  /* 单击：只在剩下的人里等概率随机 */
   function pickAny(){
     var rem = remaining();
     if (!rem.length) return null;
@@ -512,7 +512,7 @@ main{
     drawCard.classList.remove('win');
     paintButton();
     /* 结果在滚动前确定 */
-    var winner = (mode === 'random') ? pickAny() : pickNext();
+    var winner = (mode === 'seq') ? pickNext() : pickAny();   /* 长按走逐位序列；单击纯随机 */
     if (!winner){ rolling = false; paintButton(); return; }
 
     var t0 = performance.now();
@@ -537,7 +537,7 @@ main{
 
   function finishDraw(winner, mode){
     drawn.push(winner);
-    if (mode !== 'random') pos = Math.min(SEQ.length, pos + 1);
+    if (mode === 'seq') pos = Math.min(SEQ.length, pos + 1);
     save();
     winnerNote.textContent = noteOf(winner);
     fmt(labelHTML(winner), 'won');
@@ -587,7 +587,7 @@ main{
       holdMode = false;
       suppressClick = true;
       setTimeout(function(){ suppressClick = false; }, 500);   /* 忽略松手触发的那一次 click */
-      if (!cancel) startDraw('random');
+      if (!cancel) startDraw('seq');
       else paintButton();
     }
   }
@@ -600,7 +600,7 @@ main{
   drawBtn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   drawBtn.addEventListener('click', function(){
     if (suppressClick){ suppressClick = false; return; }
-    startDraw('weighted');
+    startDraw('any');
   });
   resetBtn.addEventListener('click', resetAll);
 
@@ -610,7 +610,7 @@ main{
     var k = e.key;
     if ((k === ' ' || k === 'Spacebar' || k === 'Enter') && !e.target.closest('button,a')){
       e.preventDefault();
-      startDraw('weighted');
+      startDraw('any');
     } else if (k === 'r' || k === 'R'){
       if (!resetBtn.hidden) resetAll();
     }
