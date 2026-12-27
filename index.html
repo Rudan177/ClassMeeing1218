@@ -1267,66 +1267,64 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
 
 /* ============================================================
-   第 13 页：标题 + 四句释义常规入场
-             → 寄语从下方升上来，用毛玻璃模糊盖住上面的内容并显示在最上层
-             → “谢谢大家”以同样方式升上来，盖住寄语
+   第 13 页：点一下进下一步（不自动播放）
+   stage 0：标题 + 四句释义按常规入场
+   点一下 → stage 1：上面的标题与释义被模糊掉，寄语清晰显示在最上层
+   再点一下 → stage 2：寄语也被模糊掉，“谢谢大家”清晰显示在最上层
+   再点一下 → 过场“愿此行，终抵群星” → 第 14 页
    ============================================================ */
 #s12 .end-top{
-  display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,26px);
-  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,26px);position:relative;z-index:2;
+  transition:filter .9s cubic-bezier(.4,0,.2,1), opacity .8s ease, transform .95s var(--ease);
+  will-change:filter,opacity,transform;
 }
+#s12.stage-1 .end-top,#s12.stage-2 .end-top{filter:blur(26px) saturate(115%);opacity:.2;transform:scale(.965)}
+
 #s12 .end-lines p{opacity:0}
 #s12.is-active .end-lines p:nth-child(1){animation:riseIn .9s var(--ease) 1.00s both}
 #s12.is-active .end-lines p:nth-child(2){animation:riseIn .9s var(--ease) 1.12s both}
 #s12.is-active .end-lines p:nth-child(3){animation:riseIn .9s var(--ease) 1.24s both}
 #s12.is-active .end-lines p:nth-child(4){animation:riseIn .9s var(--ease) 1.36s both}
 
-/* 升起的毛玻璃层：整屏覆盖，backdrop-filter 把下面那层内容糊掉 */
+/* 寄语层与“谢谢大家”层：没有板子、没有底色，只有文字本身；靠把下面那层糊掉来 cover */
 #s12 .end-layer{
   position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:clamp(24px,6vh,64px) clamp(22px,6vw,90px);text-align:center;overflow:hidden;pointer-events:none;
-  background:linear-gradient(165deg, rgba(210,242,236,.86) 0%, rgba(232,246,229,.86) 48%, rgba(255,238,204,.88) 100%);
-  -webkit-backdrop-filter:blur(44px) saturate(135%);backdrop-filter:blur(44px) saturate(135%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.3);
-  opacity:0;transform:translate3d(0,68vh,0);will-change:transform,opacity;
+  padding:clamp(24px,6vh,64px) clamp(22px,6vw,90px);text-align:center;pointer-events:none;background:none;
+  opacity:0;visibility:hidden;filter:blur(22px);transform:scale(1.08);
+  transition:opacity .6s ease, filter .9s cubic-bezier(.4,0,.2,1), transform .95s var(--ease), visibility 0s linear .95s;
+  will-change:opacity,filter,transform;
 }
-#s12 .end-layer::before{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.08) 26%, rgba(255,255,255,0) 56%, rgba(255,255,255,.12) 100%);
+#s12 .end-layer-thanks{z-index:7}
+
+/* 进入 stage 1：寄语从模糊到清晰出现 */
+#s12.stage-1 .end-layer-wish{
+  opacity:1;visibility:visible;filter:blur(0);transform:none;
+  transition:opacity .55s ease .12s, filter .95s cubic-bezier(.22,1,.36,1) .10s, transform 1s var(--ease) .10s, visibility 0s;
 }
-#s12 .end-layer::after{
-  content:'';position:absolute;left:50%;top:50%;width:78%;height:78%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle, rgba(255,244,212,.55) 0%, rgba(255,226,170,.22) 38%, rgba(255,226,170,0) 70%);
-  filter:blur(14px);
+/* 进入 stage 2：寄语被模糊掉（仍隐约留在后面），“谢谢大家”从模糊到清晰出现 */
+#s12.stage-2 .end-layer-wish{
+  opacity:.14;visibility:visible;filter:blur(26px);transform:scale(.985);
+  transition:opacity .75s ease, filter .95s cubic-bezier(.4,0,.2,1), transform .95s var(--ease), visibility 0s;
 }
-#s12 .end-layer-thanks{z-index:7;background:linear-gradient(165deg, rgba(214,244,236,.9) 0%, rgba(237,247,231,.9) 50%, rgba(255,240,208,.92) 100%)}
-#s12.is-active .end-layer-wish{animation:sheetUp 1.05s cubic-bezier(.22,1,.36,1) 1.95s both, wishBlur .7s ease 4.15s both}
-#s12.is-active .end-layer-thanks{animation:sheetUp 1.05s cubic-bezier(.22,1,.36,1) 4.05s both}
-/* 寄语层升起时，把上面的标题和四句释义真正糊掉（即使浏览器不支持 backdrop-filter 也有效） */
-#s12.is-active .end-top{animation:topBlur .85s ease 2.15s both}
-@keyframes topBlur{from{filter:blur(0)}to{filter:blur(16px)}}
-/* “谢谢大家”升起时，把寄语层也糊掉 */
-@keyframes wishBlur{from{filter:blur(0)}to{filter:blur(18px)}}
-@keyframes sheetUp{
-  0%{opacity:0;transform:translate3d(0,68vh,0)}
-  10%{opacity:1}
-  100%{opacity:1;transform:translate3d(0,0,0)}
+#s12.stage-2 .end-layer-thanks{
+  opacity:1;visibility:visible;filter:blur(0);transform:none;
+  transition:opacity .55s ease .18s, filter .95s cubic-bezier(.22,1,.36,1) .16s, transform 1s var(--ease) .16s, visibility 0s;
 }
 
-/* 寄语（倒数第二段）：居中大字，显示在毛玻璃上 */
+/* 寄语文字 */
 #s12 .end-layer .end-wish{
   position:relative;z-index:2;margin:0;font-family:var(--serif);font-weight:900;
-  font-size:clamp(22px,2.8vw,46px);line-height:1.62;letter-spacing:.04em;color:var(--ink);
-  text-shadow:0 10px 34px rgba(4,52,50,.16);
+  font-size:clamp(24px,3vw,50px);line-height:1.62;letter-spacing:.04em;color:var(--ink);
+  text-shadow:0 10px 34px rgba(4,52,50,.18);
   opacity:1!important;transform:none!important;filter:none!important;animation:none!important;
 }
 #s12 .end-layer .end-wish em{font-style:normal;color:#b9502b}
 
-/* 谢谢大家：同样盖在最上层，两侧细线点缀 */
+/* 谢谢大家 */
 #s12 .end-layer .end-thanks{
   position:relative;z-index:2;margin:0;display:inline-flex;align-items:center;gap:clamp(14px,1.7vw,32px);
-  font-family:var(--serif);font-weight:900;font-size:clamp(40px,5.6vw,96px);line-height:1.15;
-  letter-spacing:.2em;padding-left:.2em;color:var(--ink);text-shadow:0 12px 40px rgba(4,52,50,.18);
+  font-family:var(--serif);font-weight:900;font-size:clamp(42px,5.8vw,100px);line-height:1.15;
+  letter-spacing:.2em;padding-left:.2em;color:var(--ink);text-shadow:0 12px 40px rgba(4,52,50,.2);
   opacity:1!important;transform:none!important;filter:none!important;animation:none!important;
 }
 #s12 .end-layer .end-thanks::before,#s12 .end-layer .end-thanks::after{
@@ -1336,8 +1334,7 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 #s12 .end-layer .end-thanks::after{background:linear-gradient(90deg, var(--sun), rgba(255,154,74,0))}
 
 @media (prefers-reduced-motion:reduce){
-  #s12 .end-layer{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
-  #s12 .end-top{animation:none!important;filter:none!important}
+  #s12 .end-top,#s12 .end-layer{transition:none!important}
 }
 .tool-ico img.doubao-face{width:86%;height:86%;object-fit:cover;border-radius:50%;display:block;box-shadow:0 2px 8px rgba(4,52,50,.18)}
 </style>
@@ -1964,6 +1961,16 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
   var END_PAGE = total - 2;      /* 第 13 页：谢谢大家 */
   var THANKS_PAGE = total - 1;   /* 第 14 页：鸣谢 */
+
+  /* ---- 第 13 页的三段式：0 标题+释义 → 1 寄语 → 2 谢谢大家；每段都要点一下才进下一步 ---- */
+  var endSlide = slides[END_PAGE];
+  var endStage = 0;
+  function setEndStage(n){
+    n = Math.max(0, Math.min(2, n));
+    endStage = n;
+    endSlide.classList.toggle('stage-1', n >= 1);
+    endSlide.classList.toggle('stage-2', n >= 2);
+  }
   var interlude = document.getElementById('interlude');
   var interludeOn = false, interludeTimer = 0;
 
@@ -2021,6 +2028,7 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
   function goTo(n, instant, force, viaHome){
     n = Math.max(0, Math.min(total - 1, n));
+    if (n !== END_PAGE) setEndStage(0);                         /* 离开第 13 页后重置分段，下次回来从头开始 */
     if (!viaHome) homeFrom = null;                              /* 非“回到封面”入口一律清掉回退记录 */
     /* 第 13 页往后翻：先播过场大字，再进入第 14 页 */
     if (!instant && !force && !reduced && n === cur + 1 && cur === END_PAGE && n === THANKS_PAGE){
@@ -2069,6 +2077,11 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
     var now = Date.now();
     if (busy || now < lockUntil) return;
     lockUntil = now + 260;      /* 滚轮惯性 / 连按保护 */
+    /* 第 13 页：先在本页内逐段推进/后退，走完最后一段才翻页 */
+    if (cur === END_PAGE){
+      if (dir > 0 && endStage < 2){ setEndStage(endStage + 1); return; }
+      if (dir < 0 && endStage > 0){ setEndStage(endStage - 1); return; }
+    }
     goTo(cur + dir);
   }
 
@@ -2132,6 +2145,14 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
     var target = homeFrom;
     homeFrom = null;
     goTo(target, false, true);
+  });
+
+  /* ---- 第 13 页：点一下（或再点文字）就进下一步，不自动播放 ---- */
+  endSlide.addEventListener('click', function(e){
+    if (cur !== END_PAGE || modalOpen || lotteryOpen || interludeOn || busy) return;
+    if (e.target.closest('a,button')) return;
+    lockUntil = 0;
+    step(1);
   });
 
   /* ---- 名单抽取入口：点击后在当前页上方弹出 iframe ---- */
