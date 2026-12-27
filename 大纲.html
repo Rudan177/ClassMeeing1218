@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>立德启新程 六星耀朝阳 · 演示大纲（带图总览）</title>
+<style>
+@font-face{font-family:'Noto Serif CJK SC';src:url('Resources/fonts/NotoSerifCJKsc-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Serif CJK SC';src:url('Resources/fonts/NotoSerifCJKsc-Black.otf') format('opentype');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Semibold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Bold.ttf') format('truetype');font-weight:700 800;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Heavy.ttf') format('truetype');font-weight:900;font-style:normal;font-display:swap}
+
+:root{
+  --ink:#052a27;--ink-soft:#1d4a45;--muted:#4a6a66;--line:rgba(5,42,39,.14);
+  --sun:#ff9a4a;--gold:#ffd27a;--accent:#c2481c;
+  --serif:'Noto Serif CJK SC','Noto Serif SC','Songti SC',serif;
+  --sans:'MiSans','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;
+  --num:'MiSans','Noto Sans CJK SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--ink);line-height:1.7;
+  background:
+    radial-gradient(60% 40% at 92% 0%, rgba(255,244,214,.9) 0%, rgba(255,244,214,0) 60%),
+    linear-gradient(180deg,#e9f6f4 0%,#f7f4ea 46%,#f3f7ee 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px 80px}
+
+/* ---------- 头部 ---------- */
+.hero{
+  position:relative;overflow:hidden;margin:34px 0 26px;padding:clamp(28px,5vw,60px) clamp(26px,5vw,64px);
+  border-radius:32px;color:var(--ink);
+  background:linear-gradient(155deg,#6fcde9 0%,#86e2d1 36%,#c3efbf 64%,#ffe0a2 100%);
+  box-shadow:0 26px 60px rgba(4,52,50,.14);
+}
+.hero::after{
+  content:'';position:absolute;right:-8%;bottom:-56%;width:64%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%, rgba(255,251,232,.96) 0%, rgba(255,228,156,.9) 28%, rgba(255,170,96,.55) 52%, rgba(255,150,80,0) 80%);
+  filter:blur(18px);
+}
+.hero .kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.22em;color:#eafff8;
+  padding:7px 17px 7px 13px;border-radius:999px;background:rgba(5,42,39,.86);
+}
+.hero .kicker::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgba(255,154,74,.24)}
+.hero h1{
+  position:relative;z-index:1;margin-top:18px;font-family:var(--serif);font-weight:900;
+  font-size:clamp(34px,5.6vw,68px);line-height:1.16;letter-spacing:.04em;
+}
+.hero .sub{position:relative;z-index:1;margin-top:12px;font-family:var(--serif);font-weight:900;font-size:clamp(17px,1.9vw,26px);letter-spacing:.08em;color:var(--ink-soft)}
+.hero .meta{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero .meta span{
+  font-size:13px;font-weight:700;letter-spacing:.06em;padding:7px 15px;border-radius:999px;
+  background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.68);color:var(--ink-soft);
+}
+.hero .intro{position:relative;z-index:1;margin-top:18px;max-width:62em;font-size:15px;color:var(--ink-soft);line-height:1.85}
+
+/* ---------- 目录 ---------- */
+.toc{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 30px;
+}
+.toc a{
+  display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);
+  padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 30px rgba(4,52,50,.07);transition:transform .25s ease, background .25s ease;
+}
+.toc a:hover{transform:translateY(-3px);background:#fff}
+.toc a b{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.04em}
+.toc a span{font-size:13px;color:var(--muted);letter-spacing:.04em}
+
+/* ---------- 总览表 ---------- */
+.overview{
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:24px;
+  padding:clamp(18px,2.4vw,30px) clamp(18px,2.6vw,34px);box-shadow:0 16px 40px rgba(4,52,50,.08);margin-bottom:44px;
+}
+.overview h2, .sec-head h2{font-family:var(--serif);font-weight:900;letter-spacing:.04em}
+.overview h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft);letter-spacing:.08em;font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+td.pg{font-family:var(--num);font-weight:900;letter-spacing:.02em;white-space:nowrap}
+
+/* ---------- 章节 ---------- */
+.sec-head{margin:56px 0 20px;padding-top:8px}
+.sec-head .no{font-family:var(--num);font-weight:900;font-size:14px;letter-spacing:.24em;color:var(--accent)}
+.sec-head h2{font-size:clamp(26px,3vw,38px);margin-top:6px}
+.sec-head p{font-size:14.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- 带图卡片 ---------- */
+.card{
+  margin:0 0 30px;padding:16px 16px 20px;border-radius:26px;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 18px 46px rgba(4,52,50,.10);
+}
+.card figure{margin:0;border-radius:16px;overflow:hidden;background:#86e2d1;box-shadow:0 10px 26px rgba(4,52,50,.14)}
+.card img{display:block;width:100%;height:auto}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:start;padding:16px 6px 0}
+.badge{
+  font-family:var(--num);font-weight:900;font-size:15px;letter-spacing:.04em;color:#eafff8;background:rgba(5,42,39,.9);
+  min-width:46px;height:46px;border-radius:14px;display:grid;place-items:center;padding:0 8px;
+}
+.cap h3{font-family:var(--serif);font-weight:900;font-size:clamp(19px,1.8vw,25px);letter-spacing:.03em;line-height:1.35}
+.cap .tag{
+  display:inline-block;margin-left:10px;vertical-align:middle;font-family:var(--sans);font-weight:700;font-size:12px;
+  letter-spacing:.08em;color:#9a3a12;background:rgba(255,154,74,.18);border:1px solid rgba(255,154,74,.38);
+  padding:3px 10px;border-radius:999px;
+}
+.cap p{margin-top:6px;font-size:14.5px;color:var(--ink-soft);line-height:1.8}
+.cap p + p{margin-top:3px}
+.cap b{color:var(--ink);font-weight:700}
+
+/* ---------- 页脚 ---------- */
+.foot{
+  margin-top:56px;padding:22px 26px;border-radius:22px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);
+  font-size:13.5px;color:var(--muted);line-height:1.9;
+}
+.foot b{color:var(--ink-soft)}
+
+/* ============================================================
+   打印：A4 横向，一页一张图
+   ============================================================ */
+@page{size:A4 landscape;margin:9mm 11mm}
+@media print{
+  html{scroll-behavior:auto}
+  body{background:#fff !important;color:#111;font-size:10pt;line-height:1.55}
+  .wrap{max-width:none;padding:0;margin:0}
+  .toc{display:none}
+  .hero{
+    margin:0 0 6mm;padding:7mm 8mm;border-radius:4mm;box-shadow:none;border:1px solid #d5e8e4;
+    background:linear-gradient(155deg,#e3f5fb 0%,#e6f7f0 40%,#eef8e6 70%,#fff4dc 100%) !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .hero::after{display:none}
+  .hero .kicker{background:#053a36 !important;color:#fff;padding:1.2mm 4mm;font-size:8pt}
+  .hero h1{font-size:26pt;margin-top:3mm}
+  .hero .sub{font-size:13pt;margin-top:1.5mm}
+  .hero .meta{margin-top:3mm;gap:2mm}
+  .hero .meta span{font-size:8pt;padding:1mm 3mm;background:#fff;border:1px solid #cfe3df}
+  .hero .intro{font-size:9pt;margin-top:2.5mm;line-height:1.7}
+
+  .overview{margin:0 0 0;padding:5mm 6mm;border:1px solid #d5e8e4;border-radius:3mm;box-shadow:none;background:#fff;
+    break-after:page;page-break-after:always;break-inside:avoid}
+  .overview h2{font-size:15pt;margin-bottom:2mm}
+  table{font-size:9pt}
+  th,td{padding:1.6mm 2mm}
+  th{font-size:8.5pt}
+
+  .sec-head{margin:0 0 3mm;padding-top:0;break-after:avoid;page-break-after:avoid}
+  .sec-head .no{font-size:8pt}
+  .sec-head h2{font-size:15pt;margin-top:1mm}
+  .sec-head p{font-size:9pt;margin-top:1mm}
+
+  .card{
+    margin:0;padding:0;border:0;border-radius:0;background:#fff !important;box-shadow:none;
+    break-inside:avoid;page-break-inside:avoid;
+    break-after:page;page-break-after:always;
+    display:flex;flex-direction:column;
+  }
+  .card:last-of-type{break-after:auto;page-break-after:auto}
+  .card figure{border-radius:0;box-shadow:none;background:none;text-align:center;overflow:visible}
+  .card img{width:auto;max-width:100%;max-height:132mm;margin:0 auto;border:1px solid #cfdedb}
+  .cap{padding:3.5mm 1mm 0;gap:3mm 4mm;grid-template-columns:auto 1fr}
+  .badge{min-width:10mm;height:10mm;font-size:10pt;border-radius:2.5mm;background:#053a36 !important;color:#fff;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cap h3{font-size:14pt}
+  .cap .tag{font-size:7.5pt;padding:.5mm 2.2mm;background:#fff3e6 !important;color:#8a3410;border:1px solid #f0c7a8;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cap p{font-size:9pt;margin-top:1mm;line-height:1.6}
+
+  .foot{margin-top:4mm;padding:3mm 5mm;border:1px solid #d5e8e4;border-radius:3mm;background:#fff !important;font-size:8.5pt;break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">主题班会 · 演示大纲</span>
+    <h1>立德启新程 六星耀朝阳</h1>
+    <div class="sub">带图总览 · 全部页面与交互状态一页一图</div>
+    <div class="meta">
+      <span>九（3）班 · 2026年12月28日</span>
+      <span>主演示 14 页</span>
+      <span>点击分段 3 页</span>
+      <span>交互浮层 4 个</span>
+      <span>附属页面 3 个</span>
+    </div>
+    <p class="intro">本大纲用 1600×900 实机截图预览主演示的每一页、第 13 页的三段点击效果、时间轴四个浮层，以及运动会混剪与名单抽取两个附属页面。整份文档为纯 HTML + CSS，<b>不含任何 JavaScript</b>；在浏览器里直接滚动即可通读，也可以直接打印（建议 A4 横向、缩放 100%）。</p>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#overview"><b>流程总览</b><span>环节、页码、时长与对应讲稿</span></a>
+    <a href="#part1"><b>一、主演示</b><span>第 01–14 页</span></a>
+    <a href="#part2"><b>二、第 13 页点击分段与过场</b><span>寄语 → 谢谢大家 → 愿此行，终抵群星</span></a>
+    <a href="#part3"><b>三、时间轴四个浮层</b><span>新年 · 课间操 · 运动会 · 班级进步</span></a>
+    <a href="#part4"><b>四、附属页面</b><span>运动会混剪 · 名单抽取</span></a>
+  </nav>
+
+  <section class="overview" id="overview">
+    <h2>流程总览</h2>
+    <table>
+      <thead>
+        <tr><th>环节</th><th>页码</th><th>建议时长</th><th>核心内容</th><th>对应讲稿</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>开场</td><td class="pg">01–03</td><td>约 2 分钟</td><td>封面双关点题、目录"今天，想和大家聊三件事"、章节页 01 · 回望</td><td>开场语</td></tr>
+        <tr><td>回望</td><td class="pg">04–06</td><td>约 6 分钟</td><td>时间轴四段回忆、10 月运动会入口、互动"用一个词"</td><td>不另写讲稿，按课件播放与互动</td></tr>
+        <tr><td>展望</td><td class="pg">07–09</td><td>约 8 分钟</td><td>章节页 02、六星总览、新年关键词活动</td><td>二、展望</td></tr>
+        <tr><td>行动</td><td class="pg">10–12</td><td>约 8 分钟</td><td>章节页 03、六星行动清单、三个小工具与本周任务</td><td>三、行动</td></tr>
+        <tr><td>结尾</td><td class="pg">13–14</td><td>约 2 分钟</td><td>结尾三段点击（标题释义 → 寄语 → 谢谢大家）、过场、鸣谢</td><td>结尾语</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== 一、主演示 ==================== -->
+  <div class="sec-head" id="part1">
+    <div class="no">PART 01</div>
+    <h2>一、主演示（第 01–14 页）</h2>
+    <p>配色为晨光青 → 薄荷 → 暖金渐变，暖金色太阳带大高斯模糊，卡片与浮层使用毛玻璃；标题字体 Noto Serif CJK SC，正文字体 MiSans。</p>
+  </div>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/01-封面.jpg" alt="第 1 页 封面"></figure>
+    <div class="cap"><span class="badge">01</span><div>
+      <h3>封面<span class="tag">开场</span></h3>
+      <p>标题"立德启新程 六星耀朝阳"逐字入场；顶部为"九（3）班 · 2026年12月28日"。</p>
+      <p>下方双关释义："立德"既是校名，也是立德树人；"朝阳"既是校址，也是八九点钟的太阳。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/02-目录.jpg" alt="第 2 页 目录"></figure>
+    <div class="cap"><span class="badge">02</span><div>
+      <h3>今天，想和大家聊三件事<span class="tag">目录</span></h3>
+      <p>三行议程：01 回望 · 这一年，每一步都算数；02 展望 · 从立德到六星；03 行动 · 把期望落到每一天。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/03-章节-回望.jpg" alt="第 3 页 章节页 回望"></figure>
+    <div class="cap"><span class="badge">03</span><div>
+      <h3>章节页 01 · 回望<span class="tag">回望</span></h3>
+      <p>PART 01 / 大数字 01 / 回望，右上角为一轮暖金色太阳。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/04-时间轴.jpg" alt="第 4 页 时间轴"></figure>
+    <div class="cap"><span class="badge">04</span><div>
+      <h3>这一年，每一步都算数<span class="tag">时间轴 · 可点击</span></h3>
+      <p>四张卡片：<b>新年</b>、<b>9月 · 课间操</b>、<b>10月 · 运动会</b>、<b>我们班的进步</b>；无描述小字，点击卡片打开对应浮层（见第三部分）。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/05-运动会入口.jpg" alt="第 5 页 10月，运动会"></figure>
+    <div class="cap"><span class="badge">05</span><div>
+      <h3>10月，运动会<span class="tag">回望 · 可点击</span></h3>
+      <p>整张照片卡片可点击，进入《运动会混剪》播放页；卡片上只有日期、标题"奔跑的日子，值得被记住"与"运动会混剪"按钮。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/06-互动.jpg" alt="第 6 页 互动"></figure>
+    <div class="cap"><span class="badge">06</span><div>
+      <h3>用一个词，说说你的这一学期<span class="tag">互动</span></h3>
+      <p>三个提问：开学时的你和现在的你最大的不同是什么？这一学期最想感谢谁？哪一件事让你觉得自己长大了？</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/07-章节-展望.jpg" alt="第 7 页 章节页 展望"></figure>
+    <div class="cap"><span class="badge">07</span><div>
+      <h3>章节页 02 · 展望<span class="tag">展望</span></h3>
+      <p>PART 02 / 大数字 02 / 展望。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/08-六星总览.jpg" alt="第 8 页 六星总览"></figure>
+    <div class="cap"><span class="badge">08</span><div>
+      <h3>从「立德」到「六星」，优秀不止一种样子<span class="tag">展望</span></h3>
+      <p>六颗星：<b>美德之星、乐学之星、健体之星、艺术之星、劳动之星、自律之星</b>，每颗星一句解读。</p>
+      <p>题眼："才华决定你能走多快，品德决定你能走多远。"</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/09-关键词.jpg" alt="第 9 页 新年关键词"></figure>
+    <div class="cap"><span class="badge">09</span><div>
+      <h3>把你的下一年，写成一个词<span class="tag">展望 · 活动</span></h3>
+      <p>左侧活动三步：每人领一张纸 → 写下一个新年关键词 → 写好后统一收回。</p>
+      <p>右侧"关键词墙"为 4×3 等宽网格（当前为示例词，收齐同学的关键词后替换）。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/10-章节-行动.jpg" alt="第 10 页 章节页 行动"></figure>
+    <div class="cap"><span class="badge">10</span><div>
+      <h3>章节页 03 · 行动<span class="tag">行动</span></h3>
+      <p>PART 03 / 大数字 03 / 行动。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/11-行动清单.jpg" alt="第 11 页 六星行动清单"></figure>
+    <div class="cap"><span class="badge">11</span><div>
+      <h3>点亮六颗星，从每天的小事开始<span class="tag">行动</span></h3>
+      <p>六张行动卡片，与六星一一对应，每颗星列出 3 条每天能做的事（美德、乐学、健体、艺术、劳动、自律）。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/12-小工具.jpg" alt="第 12 页 三个小工具"></figure>
+    <div class="cap"><span class="badge">12</span><div>
+      <h3>三个小工具，把「想做」变成「做到」<span class="tag">行动</span></h3>
+      <p>目标 → 计划 → 习惯 → 结果；三个工具：<b>目标拆解、每日三问、同伴监督</b>。</p>
+      <p>底部"本周任务"：在关键词纸背面写下未来 7 天的 3 件小事，贴到班级"六星墙"。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/13-结尾.jpg" alt="第 13 页 结尾 初始状态"></figure>
+    <div class="cap"><span class="badge">13</span><div>
+      <h3>在立德立德，向朝阳而行<span class="tag">结尾 · 初始状态</span></h3>
+      <p>大字标题与四句双关释义先按常规方式淡入出现；寄语和"谢谢大家"此时还没有出现，<b>不会自动播放</b>，等待点击进入下一段。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/14-鸣谢.jpg" alt="第 14 页 鸣谢"></figure>
+    <div class="cap"><span class="badge">14</span><div>
+      <h3>鸣谢<span class="tag">结尾</span></h3>
+      <p>发言人：<b>王源钧、洪佳怡</b>；下排居中：资源提供 <b>李悦然</b>。</p>
+      <p>POWERED BY：DeepSeek、OpenCode、Kimi、Codex、Claude Code、豆包。</p>
+    </div></div>
+  </article>
+
+  <!-- ==================== 二、第 13 页分段与过场 ==================== -->
+  <div class="sec-head" id="part2">
+    <div class="no">PART 02</div>
+    <h2>二、第 13 页的点击分段与过场</h2>
+    <p>第 13 页分三段，每点一下（或滚轮 / 方向键）才走一步；下方内容被高斯模糊压暗，新的一段从模糊到清晰显示在最上层。</p>
+  </div>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/15-结尾-寄语.jpg" alt="第 13 页 点一下 寄语"></figure>
+    <div class="cap"><span class="badge">15</span><div>
+      <h3>结尾 · 点一下：寄语<span class="tag">点击第 1 次</span></h3>
+      <p>上面的标题和四句释义被 <b>blur(26px)</b> 高斯模糊糊掉，只剩一层模糊影子；寄语从模糊到清晰出现在最上层：</p>
+      <p>"新的一年，不必和别人比，只和昨天的自己比。愿我们班，星光成炬，向阳而生。"</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/16-结尾-谢谢大家.jpg" alt="第 13 页 再点一下 谢谢大家"></figure>
+    <div class="cap"><span class="badge">16</span><div>
+      <h3>结尾 · 再点一下：谢谢大家<span class="tag">点击第 2 次</span></h3>
+      <p>寄语同样被高斯模糊糊掉；"谢谢大家"从模糊到清晰出现在最上层，两侧有细线点缀。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/17-过场-愿此行终抵群星.jpg" alt="过场 愿此行终抵群星"></figure>
+    <div class="cap"><span class="badge">17</span><div>
+      <h3>过场：愿此行，终抵群星<span class="tag">点击第 3 次</span></h3>
+      <p>全屏逐字显示大字"愿此行，终抵群星"，约 2.4 秒后自动淡出并进入第 14 页鸣谢（不计入页码，总页数仍为 14）。</p>
+    </div></div>
+  </article>
+
+  <!-- ==================== 三、时间轴四个浮层 ==================== -->
+  <div class="sec-head" id="part3">
+    <div class="no">PART 03</div>
+    <h2>三、时间轴四张卡片的浮层</h2>
+    <p>在第 4 页点击对应卡片打开；浮层带毛玻璃遮罩，关闭键固定在右下角，视频播完会自动返回时间轴。</p>
+  </div>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/18-浮层-新年.jpg" alt="浮层 新年"></figure>
+    <div class="cap"><span class="badge">18</span><div>
+      <h3>新年<span class="tag">时间轴浮层 · 视频</span></h3>
+      <p>点击时间轴"新年"卡片：浮层播放新年活动片段（约 7.3 秒，带原声），<b>播完自动关闭</b>返回时间轴。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/19-浮层-课间操.jpg" alt="浮层 课间操"></figure>
+    <div class="cap"><span class="badge">19</span><div>
+      <h3>9月 · 课间操<span class="tag">时间轴浮层 · 视频</span></h3>
+      <p>点击"9月 · 课间操"卡片：浮层播放课间操合集（课间操 1 前 3.4 秒 + 课间操 2 的 0.3–5.7 秒，竖屏素材用虚化背景补成 16:9，两段之间 0.3 秒叠化，共约 8.5 秒），播完自动关闭返回时间轴。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/20-浮层-运动会照片.jpg" alt="浮层 运动会两张照片"></figure>
+    <div class="cap"><span class="badge">20</span><div>
+      <h3>10月 · 运动会<span class="tag">时间轴浮层 · 照片</span></h3>
+      <p>点击"10月 · 运动会"卡片：浮层并排展示两张照片（横幅与奖牌），点击任意处或右下角 × 返回。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/21-浮层-班级进步.jpg" alt="浮层 我们班的进步"></figure>
+    <div class="cap"><span class="badge">21</span><div>
+      <h3>我们班的进步<span class="tag">时间轴浮层 · 滚动条目</span></h3>
+      <p>点击"我们班的进步"卡片：浮层循环滚动展示 6 条进步条目——跑操、流动红旗、四面流动红旗、期中考试、数学随堂测试、班级卫生；点击任意处或右下角 × 返回。</p>
+    </div></div>
+  </article>
+
+  <!-- ==================== 四、附属页面 ==================== -->
+  <div class="sec-head" id="part4">
+    <div class="no">PART 04</div>
+    <h2>四、附属页面</h2>
+    <p>运动会混剪页由主演示第 5 页进入；名单抽取页由主演示左下角"名单抽取"按钮以 iframe 浮层方式打开，不离开当前页。</p>
+  </div>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/22-运动会混剪.jpg" alt="运动会混剪 播放页"></figure>
+    <div class="cap"><span class="badge">22</span><div>
+      <h3>运动会混剪（运动会混剪.html）<span class="tag">附属页面</span></h3>
+      <p>60 张运动会照片按拍摄时间顺序，跟着《别把夏天关掉》副歌节拍剪成约 39.5 秒的混剪（1080p，带音频）。点击封面画面开始播放；左下角"返回班会"、右下角"再看一遍"。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/23-名单抽取.jpg" alt="名单抽取 初始页"></figure>
+    <div class="cap"><span class="badge">23</span><div>
+      <h3>班级名单抽取（名单抽取.html）<span class="tag">附属页面 · iframe 浮层</span></h3>
+      <p>范围：全班同学 ＋ 伍主任。点击"开始抽取 / 继续抽取"，名字滚动约 2.4 秒后揭晓并记入右侧"抽取记录"；抽过的人不会重复出现，进度自动保存在浏览器中，右下角"重置"可清空。</p>
+      <p>页内左下角"返回班会"或按 <b>Esc</b> 关闭浮层，回到主演示刚才那一页。</p>
+    </div></div>
+  </article>
+
+  <article class="card">
+    <figure><img src="Resources/大纲图/24-名单抽取-9号.jpg" alt="名单抽取 抽到 9 号的照片彩蛋"></figure>
+    <div class="cap"><span class="badge">24</span><div>
+      <h3>名单抽取 · 抽到 9 号<span class="tag">照片彩蛋</span></h3>
+      <p>抽到 9 号时，三张照片会以拍立得样式依次弹出；点击任意处、右下角 × 或按 <b>Esc</b> 关闭照片层，回到抽取结果。</p>
+    </div></div>
+  </article>
+
+  <footer class="foot">
+    <p><b>使用说明：</b>主演示用 Chrome / Edge 打开 <b>index.html</b>，F11 全屏放映；翻页用滚轮、方向键、空格或右下角按钮；左下角"名单抽取"打开抽取浮层，"回到封面"可随时返回封面（经它回到封面时会出现"回退"）。</p>
+    <p><b>关于本大纲：</b>纯 HTML + CSS，不含 JavaScript；所有图片为 1600×900 实际页面截图，存放于 <b>Resources/大纲图/</b>。打印时建议选择 <b>A4 横向</b>、缩放 100%，并勾选"背景图形"；除封面与流程总览外，每一页输出一张带图卡片。</p>
+  </footer>
+
+</div>
+</body>
+</html>
