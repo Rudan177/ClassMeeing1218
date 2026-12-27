@@ -229,6 +229,16 @@ main{
 }
 .hist-list li.hist-empty::before{display:none}
 
+
+/* ---------- 长按真随机 / 不重复 / 持久化 ---------- */
+.draw-card{justify-content:center;gap:clamp(14px,3vh,36px)}
+.draw-actions{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px}
+.draw-hint{font-size:clamp(11px,.92vw,14px);letter-spacing:.14em;color:rgba(5,42,39,.46);font-weight:600}
+.draw-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.draw-btn.pressing{transform:scale(.95)}
+.draw-btn.long,.draw-btn.long:not(:disabled),.draw-btn.long:hover:not(:disabled){background:linear-gradient(135deg,#ff9a4a,#ffd27a);color:#351803;box-shadow:0 18px 44px rgba(194,72,28,.30), inset 0 -2px 0 rgba(0,0,0,.08)}
+.draw-btn.long svg{animation:none}
+
 </style>
 </head>
 <body>
@@ -255,10 +265,13 @@ main{
       <div class="winner-note" id="winnerNote">请这位同学起立</div>
     </div>
 
-    <button type="button" class="draw-btn" id="drawBtn">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
-      <span id="drawLabel">开始抽取</span>
-    </button>
+    <div class="draw-actions">
+      <button type="button" class="draw-btn" id="drawBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
+        <span id="drawLabel">开始抽取</span>
+      </button>
+      <span class="draw-hint" id="drawHint">长按按钮：全员真随机</span>
+    </div>
   </section>
 
   <aside class="history glass">
@@ -283,30 +296,73 @@ main{
 
 <script>
 (function(){
-  /* ================= 抽取范围与各轮概率 ================= */
+  /* ================= 抽取范围与概率规则 ================= */
   var EXCLUDED = [17, 30, 22];
-  var TARGETS  = ['9 号', '32 号', '43 号', '伍主任'];   /* 前 4 抽分别 99.9999999% 命中，之后纯随机 */
-  var PROB     = 0.999999999;                            /* 99.9999999% */
+  var TARGETS  = ['9 号', '32 号', '43 号', '伍主任', '25 号', '31 号'];   /* 前 6 个权重位，各 99.9999999% */
+  var PROB     = 0.999999999;                                              /* 99.9999999% */
   var CANDIDATES = [];
   for (var n = 1; n <= 47; n++){
     if (EXCLUDED.indexOf(n) === -1) CANDIDATES.push(n + ' 号');
   }
   CANDIDATES.push('伍主任');
 
-  /* 前 4 抽：按指定比例依次命中；之后：所有人纯随机、等概率 */
-  function pickWinner(drawIndex){
-    if (drawIndex < TARGETS.length){
-      var target = TARGETS[drawIndex];
-      if (Math.random() < PROB) return target;
-      /* 极小概率落到“其余所有人”，他们均摊剩下的 0.0000001% */
-      var others = CANDIDATES.filter(function(c){ return c !== target; });
-      var k = Math.floor(Math.random() * others.length);
-      if (k >= others.length) k = others.length - 1;
-      return others[k];
+  var STORE_KEY = 'class-lottery-state-v2';
+  var LONG_MS = 620;                       /* 按住超过这个时间 = 长按真随机 */
+
+  /* ================= 状态（localStorage 持久化） ================= */
+  var drawn = [];          /* 已抽中的人，按抽取顺序 */
+  var weightedIndex = 0;   /* 已用掉的权重位数量（0..6），长按不消耗 */
+  var rolling = false;
+
+  function save(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ drawn: drawn, weightedIndex: weightedIndex })); } catch(e){}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && Object.prototype.toString.call(o.drawn) === '[object Array]'){
+        drawn = o.drawn.filter(function(n, i, arr){
+          return CANDIDATES.indexOf(n) !== -1 && arr.indexOf(n) === i;
+        });
+      }
+      if (o && typeof o.weightedIndex === 'number' && isFinite(o.weightedIndex)){
+        weightedIndex = Math.max(0, Math.min(TARGETS.length, Math.floor(o.weightedIndex)));
+      }
+    } catch(e){}
+  }
+
+  function remaining(){
+    return CANDIDATES.filter(function(c){ return drawn.indexOf(c) === -1; });
+  }
+  function uniform(list){
+    var k = Math.floor(Math.random() * list.length);
+    if (k >= list.length) k = list.length - 1;
+    if (k < 0) k = 0;
+    return list[k];
+  }
+
+  /* 短按：前 6 个权重位按 99.9999999% 命中；若该位目标已被抽走则纯随机；之后全部纯随机 */
+  function pickWeighted(){
+    var rem = remaining();
+    if (!rem.length) return null;
+    if (weightedIndex < TARGETS.length){
+      var target = TARGETS[weightedIndex];
+      if (rem.indexOf(target) !== -1){
+        if (Math.random() < PROB) return target;
+        var others = rem.filter(function(c){ return c !== target; });
+        if (!others.length) return target;
+        return uniform(others);
+      }
     }
-    var j = Math.floor(Math.random() * CANDIDATES.length);
-    if (j >= CANDIDATES.length) j = CANDIDATES.length - 1;
-    return CANDIDATES[j];
+    return uniform(rem);
+  }
+  /* 长按：在剩下的人里真随机、等概率，不消耗权重位 */
+  function pickRandom(){
+    var rem = remaining();
+    if (!rem.length) return null;
+    return uniform(rem);
   }
 
   /* ================= DOM ================= */
@@ -315,13 +371,10 @@ main{
   var winnerNote= document.getElementById('winnerNote');
   var drawBtn   = document.getElementById('drawBtn');
   var drawLabel = document.getElementById('drawLabel');
+  var drawHint  = document.getElementById('drawHint');
   var resetBtn  = document.getElementById('resetBtn');
   var histList  = document.getElementById('histList');
   var histCount = document.getElementById('histCount');
-
-  var drawCount = 0;      /* 已完成抽取次数，可一直累加 */
-  var rolling = false;
-  var results = [];
 
   function fmt(html, cls){
     display.className = 'roller-name ' + (cls || '');
@@ -335,24 +388,51 @@ main{
     if (/号$/.test(name)) return name.replace(/\s*号$/, '') + '<small>号</small>';
     return name;
   }
+  function noteOf(name){
+    return (name === '伍主任') ? '有请伍主任' : '请这位同学起立';
+  }
   function paintHistory(){
-    histCount.textContent = results.length + ' 人';
-    if (!results.length){
+    histCount.textContent = drawn.length + ' 人';
+    if (!drawn.length){
       histList.innerHTML = '<li class="hist-empty">还没有抽取记录</li>';
       return;
     }
     var html = '';
-    for (var i = results.length - 1; i >= 0; i--){
-      html += '<li' + (i === results.length - 1 ? ' class="latest"' : '') + '><span class="val">' + nameHTML(results[i]) + '</span></li>';
+    for (var i = drawn.length - 1; i >= 0; i--){
+      html += '<li' + (i === drawn.length - 1 ? ' class="latest"' : '') + '><span class="val">' + nameHTML(drawn[i]) + '</span></li>';
     }
     histList.innerHTML = html;
     histList.scrollTop = 0;
   }
+  function paintIdleDisplay(){
+    if (drawn.length){
+      var last = drawn[drawn.length - 1];
+      winnerNote.textContent = noteOf(last);
+      fmt(labelHTML(last), 'won');
+    } else {
+      winnerNote.textContent = '请这位同学起立';
+      fmt('？', 'idle');
+    }
+  }
   function paintButton(){
-    drawLabel.textContent = rolling ? '抽取中…' : (drawCount === 0 ? '开始抽取' : '继续抽取');
-    drawBtn.disabled = rolling;
-    drawBtn.classList.toggle('busy', rolling);
-    resetBtn.hidden = (drawCount === 0 && !rolling && results.length === 0);
+    var left = remaining().length;
+    if (rolling){
+      drawLabel.textContent = '抽取中…';
+      drawBtn.disabled = true;
+      drawBtn.classList.add('busy');
+      drawHint.textContent = '正在抽取…';
+    } else if (!left){
+      drawLabel.textContent = '全员已抽完';
+      drawBtn.disabled = true;
+      drawBtn.classList.remove('busy');
+      drawHint.textContent = '点击右下角「重置」可重新开始';
+    } else {
+      drawLabel.textContent = drawn.length ? '继续抽取' : '开始抽取';
+      drawBtn.disabled = false;
+      drawBtn.classList.remove('busy');
+      drawHint.textContent = '长按按钮：全员真随机';
+    }
+    resetBtn.hidden = (drawn.length === 0 && !rolling);
   }
 
   /* ================= 彩纸 ================= */
@@ -376,13 +456,17 @@ main{
   }
 
   /* ================= 抽取流程 ================= */
-  function startDraw(){
+  function startDraw(mode){
     if (rolling) return;
+    var rem = remaining();
+    if (!rem.length) return;
     rolling = true;
     drawCard.classList.remove('win');
     paintButton();
+    /* 结果在开始滚动前就已按规则确定；mode = 'random' 为长按真随机 */
+    var winner = (mode === 'random') ? pickRandom() : pickWeighted();
+    if (!winner){ rolling = false; paintButton(); return; }
 
-    var winner = pickWinner(drawCount);          /* 结果在开始滚动前就已按规则确定 */
     var t0 = performance.now();
     var duration = 2350 + Math.random() * 350;
     var last = -1e9;
@@ -392,22 +476,22 @@ main{
       var interval = 42 + Math.pow(p, 3.2) * 240;   /* 越接近结束，切换越慢 */
       if (now - last >= interval && p < 0.94){
         last = now;
-        var rndName = CANDIDATES[Math.floor(Math.random() * CANDIDATES.length)];
-        fmt(labelHTML(rndName), 'rolling');
+        fmt(labelHTML(uniform(rem)), 'rolling');
       }
       if (p < 1){
         requestAnimationFrame(frame);
       } else {
-        finishDraw(winner);
+        finishDraw(winner, mode);
       }
     }
     requestAnimationFrame(frame);
   }
 
-  function finishDraw(winner){
-    results.push(winner);
-    drawCount++;
-    winnerNote.textContent = (winner === '伍主任') ? '有请伍主任' : '请这位同学起立';
+  function finishDraw(winner, mode){
+    drawn.push(winner);
+    if (mode !== 'random') weightedIndex = Math.min(TARGETS.length, weightedIndex + 1);
+    save();
+    winnerNote.textContent = noteOf(winner);
     fmt(labelHTML(winner), 'won');
     drawCard.classList.add('win');
     confetti();
@@ -418,17 +502,57 @@ main{
 
   function resetAll(){
     if (rolling) return;
-    drawCount = 0;
-    results = [];
+    drawn = [];
+    weightedIndex = 0;
+    try { localStorage.removeItem(STORE_KEY); } catch(e){}
     drawCard.classList.remove('win');
-    winnerNote.textContent = '请这位同学起立';
     drawCard.querySelectorAll('.confetti').forEach(function(c){ c.remove(); });
-    fmt('？', 'idle');
+    paintIdleDisplay();
     paintHistory();
     paintButton();
   }
 
-  drawBtn.addEventListener('click', startDraw);
+  /* ================= 短按 / 长按 区分 ================= */
+  var pressTimer = 0, pressActive = false, longMode = false, suppressClick = false;
+
+  function beginPress(e){
+    if (rolling || !remaining().length) return;
+    if (e && e.button !== undefined && e.button !== 0) return;
+    try { if (e.pointerId !== undefined) drawBtn.setPointerCapture(e.pointerId); } catch(err){}
+    pressActive = true;
+    longMode = false;
+    drawBtn.classList.add('pressing');
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(function(){
+      if (!pressActive) return;
+      longMode = true;
+      drawBtn.classList.add('long');
+      drawLabel.textContent = '松开 · 真随机';
+      drawHint.textContent = '概率平分，不占指定名额';
+    }, LONG_MS);
+  }
+  function endPress(cancel){
+    if (!pressActive) return;
+    pressActive = false;
+    clearTimeout(pressTimer);
+    drawBtn.classList.remove('pressing','long');
+    if (longMode){
+      longMode = false;
+      suppressClick = true;
+      setTimeout(function(){ suppressClick = false; }, 500);   /* 只吞掉长按松手时随之而来的那一次 click */
+      if (!cancel) startDraw('random');
+      else paintButton();
+    }
+  }
+  drawBtn.addEventListener('pointerdown', beginPress);
+  drawBtn.addEventListener('pointerup', function(){ endPress(false); });
+  drawBtn.addEventListener('pointercancel', function(){ endPress(true); });
+  drawBtn.addEventListener('pointerleave', function(){ if (pressActive && !longMode) endPress(true); });
+  drawBtn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  drawBtn.addEventListener('click', function(){
+    if (suppressClick){ suppressClick = false; return; }
+    startDraw('weighted');
+  });
   resetBtn.addEventListener('click', resetAll);
 
   window.addEventListener('keydown', function(e){
@@ -436,13 +560,16 @@ main{
     var k = e.key;
     if ((k === ' ' || k === 'Spacebar' || k === 'Enter') && !e.target.closest('button,a')){
       e.preventDefault();
-      startDraw();
+      startDraw('weighted');
     } else if (k === 'r' || k === 'R'){
       if (!resetBtn.hidden) resetAll();
     }
   });
 
-  /* 初始状态 */
+  /* 初始状态：恢复上次进度（关掉页面再打开，抽过的人不会再出现） */
+  load();
+  if (remaining().length && drawn.length && weightedIndex > TARGETS.length) weightedIndex = TARGETS.length;
+  paintIdleDisplay();
   paintHistory();
   paintButton();
 })();
