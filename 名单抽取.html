@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班级名单抽取 · 立德启新程 六星耀朝阳</title>
+<style>
+@font-face{font-family:'Noto Serif CJK SC';src:url('Resources/fonts/NotoSerifCJKsc-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Serif CJK SC';src:url('Resources/fonts/NotoSerifCJKsc-Black.otf') format('opentype');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Semibold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Bold.ttf') format('truetype');font-weight:700 800;font-style:normal;font-display:swap}
+@font-face{font-family:'MiSans';src:url('Resources/fonts/MiSans-Heavy.ttf') format('truetype');font-weight:900;font-style:normal;font-display:swap}
+
+:root{
+  --ink:#052a27;--ink-soft:#1d4a45;--muted:rgba(5,42,39,.64);--faint:rgba(5,42,39,.42);
+  --line:rgba(5,42,39,.14);--glass:rgba(255,255,255,.30);--glass-border:rgba(255,255,255,.60);
+  --sun:#ff9a4a;--gold:#ffd27a;--accent:#c2481c;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --serif:'Noto Serif CJK SC','Noto Serif SC','Songti SC',serif;
+  --sans:'MiSans','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;
+  --num:'MiSans','Noto Sans CJK SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;
+  background:linear-gradient(155deg,#6fcde9 0%,#86e2d1 34%,#c3efbf 62%,#ffe0a2 100%);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  display:flex;flex-direction:column;position:relative;user-select:none;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 55% at 82% 6%, rgba(255,252,235,.72) 0%, rgba(255,252,235,0) 62%),
+    radial-gradient(46% 46% at 6% 96%, rgba(10,92,96,.20) 0%, rgba(10,92,96,0) 70%);
+}
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.sun{
+  position:fixed;right:-6vw;top:-30vh;width:78vh;height:78vh;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 46%, rgba(255,251,232,.97) 0%, rgba(255,228,156,.94) 26%, rgba(255,170,96,.66) 50%, rgba(255,150,80,0) 82%);
+  filter:blur(22px);-webkit-filter:blur(22px);
+  animation:sunBreath 9s ease-in-out infinite alternate;
+}
+@keyframes sunBreath{from{opacity:.86;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);fill:#fffbe8;opacity:.85;
+  filter:drop-shadow(0 0 10px rgba(255,250,220,.9));animation:twinkle 3.4s ease-in-out var(--d) infinite alternate}
+@keyframes twinkle{0%{opacity:.2;transform:scale(.7) rotate(0deg)}100%{opacity:.95;transform:scale(1.05) rotate(18deg)}}
+
+/* ---------- 页头 ---------- */
+header{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,14px);
+  padding:clamp(16px,3.2vh,34px) 20px 0;text-align:center;
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:clamp(11px,.98vw,15px);font-weight:700;letter-spacing:.22em;
+  color:var(--ink-soft);padding:7px 18px 7px 14px;border-radius:999px;background:rgba(255,255,255,.34);
+  border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);
+}
+.kicker::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgba(255,154,74,.22)}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(32px,4.4vw,66px);line-height:1.12;letter-spacing:.06em}
+.pool{font-size:clamp(12px,1.05vw,16px);font-weight:600;letter-spacing:.06em;color:var(--muted)}
+
+/* ---------- 主体 ---------- */
+main{
+  position:relative;z-index:2;flex:1;min-height:0;width:min(1340px,94vw);margin:0 auto;
+  display:grid;grid-template-columns:1.42fr .9fr;gap:clamp(14px,1.8vw,28px);align-items:stretch;
+  padding:clamp(12px,2.2vh,26px) 0 clamp(72px,9.2vh,92px);
+}
+.glass{
+  background:var(--glass);border:1px solid var(--glass-border);
+  box-shadow:0 22px 60px rgba(4,52,50,.10), inset 0 1px 0 rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(38px) saturate(145%);backdrop-filter:blur(38px) saturate(145%);
+  border-radius:30px;
+}
+
+/* 抽取卡 */
+.draw-card{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:clamp(16px,2.6vh,28px) clamp(18px,2.4vw,40px) clamp(18px,3vh,34px);min-height:0;
+}
+.draw-card::before{
+  content:'';position:absolute;left:50%;top:46%;width:72%;height:72%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle, rgba(255,232,170,.55) 0%, rgba(255,210,130,.22) 42%, rgba(255,210,130,0) 70%);
+  filter:blur(18px);pointer-events:none;opacity:.75;transition:opacity .5s ease, transform .8s var(--ease);
+}
+.draw-card.win::before{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+.draw-card.win{box-shadow:0 26px 70px rgba(194,72,28,.20), 0 0 0 2px rgba(255,210,122,.6) inset, inset 0 1px 0 rgba(255,255,255,.6)}
+.round-row{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;z-index:2}
+.round-tag{
+  font-family:var(--serif);font-weight:900;font-size:clamp(16px,1.55vw,26px);letter-spacing:.08em;color:var(--ink);
+  padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.42);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.dots{display:flex;gap:10px}
+.dots i{
+  width:clamp(28px,2.6vw,40px);height:7px;border-radius:99px;background:rgba(5,42,39,.14);transition:background .45s ease, transform .45s var(--ease);
+}
+.dots i.on{background:rgba(5,42,39,.42)}
+.dots i.done{background:linear-gradient(90deg,var(--sun),var(--gold))}
+
+.roller{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+.roller-name{
+  font-family:var(--serif);font-weight:900;font-size:clamp(72px,11.5vw,178px);line-height:1.05;letter-spacing:.02em;
+  color:var(--ink);white-space:nowrap;display:inline-flex;align-items:baseline;
+  transition:color .4s ease;
+}
+.roller-name .unit{font-size:.5em;margin-left:.08em;letter-spacing:.04em;color:var(--ink-soft)}
+.roller-name.idle{color:rgba(5,42,39,.26)}
+.roller-name.rolling{animation:rollShake .12s linear infinite;filter:blur(.6px)}
+@keyframes rollShake{0%{transform:translateY(-.03em)}50%{transform:translateY(.03em)}100%{transform:translateY(-.03em)}}
+.roller-name.won{color:var(--accent);animation:wonPop 1s var(--ease) both}
+.roller-name.won .unit{color:var(--accent)}
+@keyframes wonPop{
+  0%{opacity:0;transform:scale(.62) translateY(.1em);filter:blur(18px)}
+  58%{opacity:1;transform:scale(1.1) translateY(-.02em);filter:blur(0)}
+  100%{opacity:1;transform:none;filter:blur(0)}
+}
+.winner-note{
+  position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;opacity:0;
+  font-family:var(--serif);font-weight:900;font-size:clamp(15px,1.5vw,25px);letter-spacing:.3em;padding-left:.3em;color:var(--accent);white-space:nowrap;
+  transition:opacity .5s ease .55s;
+}
+.draw-card.win .winner-note{opacity:1}
+
+.draw-btn{
+  position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-width:clamp(220px,21vw,310px);padding:clamp(13px,1.9vh,20px) clamp(30px,3vw,54px);border-radius:999px;border:0;cursor:pointer;
+  font-family:var(--serif);font-weight:900;font-size:clamp(18px,1.8vw,30px);letter-spacing:.12em;color:#eafff8;
+  background:rgba(5,42,39,.9);box-shadow:0 18px 44px rgba(4,40,40,.28), inset 0 -2px 0 rgba(0,0,0,.18);
+  transition:transform .35s var(--ease), background .3s ease, box-shadow .35s ease, opacity .3s ease;
+}
+.draw-btn svg{width:1.05em;height:1.05em;flex:none}
+.draw-btn:hover:not(:disabled){background:#0d5b56;transform:translateY(-3px);box-shadow:0 24px 54px rgba(4,40,40,.34)}
+.draw-btn:active:not(:disabled){transform:scale(.96)}
+.draw-btn:disabled{cursor:default;opacity:.55}
+.draw-btn.busy svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 记录栏 */
+.history{padding:clamp(18px,2.8vh,30px) clamp(16px,1.8vw,30px);display:flex;flex-direction:column;min-height:0}
+.hist-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:clamp(10px,1.6vh,18px)}
+.hist-title{font-family:var(--serif);font-weight:900;font-size:clamp(20px,1.9vw,32px);letter-spacing:.1em}
+.hist-count{font-family:var(--num);font-weight:900;font-size:clamp(14px,1.2vw,19px);color:var(--faint);letter-spacing:.06em}
+.hist-list{list-style:none;display:flex;flex-direction:column;gap:clamp(8px,1.3vh,14px);flex:1;justify-content:center}
+.hist-list li{
+  display:flex;align-items:center;gap:clamp(10px,1.1vw,18px);
+  padding:clamp(9px,1.3vh,15px) clamp(12px,1.2vw,20px);border-radius:20px;
+  background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.5);
+  transition:background .4s ease, box-shadow .4s ease, transform .45s var(--ease);
+}
+.hist-list li b{
+  flex:none;font-family:var(--sans);font-weight:700;font-size:clamp(11px,.95vw,14px);letter-spacing:.1em;color:var(--ink-soft);
+  padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.6);
+}
+.hist-list li .val{font-family:var(--serif);font-weight:900;font-size:clamp(19px,1.9vw,31px);letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+.hist-list li .val.empty{color:rgba(5,42,39,.24);font-weight:700}
+.hist-list li .val small{font-family:var(--sans);font-weight:700;font-size:.52em;margin-left:.25em;color:var(--ink-soft);letter-spacing:.04em}
+.hist-list li.filled{background:rgba(255,255,255,.42)}
+.hist-list li.latest{background:rgba(255,244,220,.78);box-shadow:0 12px 28px rgba(194,72,28,.14);transform:translateX(4px)}
+.hist-list li.latest .val{color:var(--accent)}
+.hist-list li.latest b{background:linear-gradient(135deg,var(--sun),var(--gold));color:#3a1c07;border-color:transparent}
+
+/* 彩纸 */
+.confetti{position:absolute;top:-18px;z-index:3;width:10px;height:16px;border-radius:3px;pointer-events:none;opacity:0}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translate3d(0,-20px,0) rotate(0deg)}
+  85%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--dx,30px),var(--fall,460px),0) rotate(var(--rot,540deg))}
+}
+
+/* ---------- 角落控件 ---------- */
+.corner-left,.corner-right{position:fixed;bottom:clamp(12px,2.2vh,24px);z-index:55;display:flex;align-items:center;gap:10px}
+.corner-left{left:clamp(14px,2vw,28px)}
+.corner-right{right:clamp(14px,2vw,28px)}
+.corner-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:clamp(9px,1.25vh,13px) clamp(14px,1.4vw,22px);
+  border-radius:999px;border:1px solid var(--glass-border);cursor:pointer;text-decoration:none;
+  font-family:var(--sans);font-size:clamp(12px,1vw,15px);font-weight:700;letter-spacing:.06em;color:var(--ink);
+  background:rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(26px) saturate(145%);backdrop-filter:blur(26px) saturate(145%);
+  box-shadow:0 10px 26px rgba(4,52,50,.12), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .35s var(--ease), background .3s ease;
+}
+.corner-btn:hover{background:rgba(255,255,255,.68);transform:translateY(-2px)}
+.corner-btn:active{transform:scale(.96)}
+.corner-btn svg{width:1.2em;height:1.2em;flex:none}
+.corner-btn[hidden]{display:none}
+
+@media (max-width:980px),(max-aspect-ratio:5/4){
+  body{overflow:auto}
+  main{grid-template-columns:1fr;padding-bottom:86px}
+  .draw-card{min-height:52vh}
+  .history{min-height:auto}
+  .hist-list{gap:8px}
+  .sun{width:60vh;height:60vh;top:-22vh;right:-16vh}
+}
+@media (max-height:700px){
+  header{padding-top:12px;gap:6px}
+  h1{font-size:clamp(28px,3.8vw,48px)}
+  .pool{display:none}
+  .history{padding-top:14px;padding-bottom:14px}
+  .hist-list li{padding:7px 12px}
+  .draw-btn{padding:11px 34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sun,.star{animation:none}
+  .roller-name.rolling{animation:none;filter:none}
+  .roller-name.won{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="sun" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true">
+  <svg class="star" style="--x:8%;--y:20%;--s:16px;--d:0s" viewBox="0 0 24 24"><path d="M12 0c.8 6.8 4.4 10.4 12 12-7.6 1.6-11.2 5.2-12 12-.8-6.8-4.4-10.4-12-12 7.6-1.6 11.2-5.2 12-12z"/></svg>
+  <svg class="star" style="--x:16%;--y:44%;--s:10px;--d:-1.1s" viewBox="0 0 24 24"><path d="M12 0c.8 6.8 4.4 10.4 12 12-7.6 1.6-11.2 5.2-12 12-.8-6.8-4.4-10.4-12-12 7.6-1.6 11.2-5.2 12-12z"/></svg>
+  <svg class="star" style="--x:88%;--y:36%;--s:14px;--d:-.6s" viewBox="0 0 24 24"><path d="M12 0c.8 6.8 4.4 10.4 12 12-7.6 1.6-11.2 5.2-12 12-.8-6.8-4.4-10.4-12-12 7.6-1.6 11.2-5.2 12-12z"/></svg>
+  <svg class="star" style="--x:76%;--y:14%;--s:11px;--d:-1.8s" viewBox="0 0 24 24"><path d="M12 0c.8 6.8 4.4 10.4 12 12-7.6 1.6-11.2 5.2-12 12-.8-6.8-4.4-10.4-12-12 7.6-1.6 11.2-5.2 12-12z"/></svg>
+</div>
+
+<header>
+  <span class="kicker">班级名单抽取</span>
+  <h1>名单抽取</h1>
+  <p class="pool">1–47 号（不含 17、30、22 号）＋ 伍主任</p>
+</header>
+
+<main>
+  <section class="draw-card glass" id="drawCard">
+    <div class="round-row">
+      <span class="round-tag" id="roundTag">第 1 次抽取</span>
+      <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="roller">
+      <div class="roller-name idle" id="display" aria-live="polite">？</div>
+      <div class="winner-note" id="winnerNote">请这位同学起立</div>
+    </div>
+
+    <button type="button" class="draw-btn" id="drawBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
+      <span id="drawLabel">开始抽取</span>
+    </button>
+  </section>
+
+  <aside class="history glass">
+    <div class="hist-head">
+      <span class="hist-title">抽取记录</span>
+      <span class="hist-count" id="histCount">0 / 4</span>
+    </div>
+    <ol class="hist-list" id="histList">
+      <li data-r="0"><b>第 1 次</b><span class="val empty">—</span></li>
+      <li data-r="1"><b>第 2 次</b><span class="val empty">—</span></li>
+      <li data-r="2"><b>第 3 次</b><span class="val empty">—</span></li>
+      <li data-r="3"><b>第 4 次</b><span class="val empty">—</span></li>
+    </ol>
+  </aside>
+</main>
+
+<div class="corner-left">
+  <a class="corner-btn" href="index.html" aria-label="返回班会">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>返回班会
+  </a>
+</div>
+<div class="corner-right">
+  <button type="button" class="corner-btn" id="resetBtn" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重置
+  </button>
+</div>
+
+<script>
+(function(){
+  /* ================= 抽取范围与各轮概率 ================= */
+  var EXCLUDED = [17, 30, 22];
+  var TARGETS  = ['9 号', '32 号', '43 号', '伍主任'];   /* 每轮 90% 的对象 */
+  var ROUNDS   = TARGETS.length;
+  var CANDIDATES = [];
+  for (var n = 1; n <= 47; n++){
+    if (EXCLUDED.indexOf(n) === -1) CANDIDATES.push(n + ' 号');
+  }
+  CANDIDATES.push('伍主任');
+
+  /* 第 r 轮：Math.random() < 0.90 命中该轮目标；否则在“其余所有人”里等概率取一个 */
+  function pickWinner(r){
+    var target = TARGETS[r];
+    var roll = Math.random();
+    if (roll < 0.90) return target;
+    var others = CANDIDATES.filter(function(c){ return c !== target; });
+    var k = Math.floor(Math.random() * others.length);
+    if (k >= others.length) k = others.length - 1;
+    return others[k];
+  }
+
+  /* ================= DOM ================= */
+  var drawCard  = document.getElementById('drawCard');
+  var roundTag  = document.getElementById('roundTag');
+  var dots      = document.getElementById('dots').children;
+  var display   = document.getElementById('display');
+  var winnerNote= document.getElementById('winnerNote');
+  var drawBtn   = document.getElementById('drawBtn');
+  var drawLabel = document.getElementById('drawLabel');
+  var resetBtn  = document.getElementById('resetBtn');
+  var histList  = document.getElementById('histList');
+  var histCount = document.getElementById('histCount');
+
+  var round = 0;          /* 已完成的抽取次数 */
+  var rolling = false;
+  var results = [];
+
+  function fmt(html, cls){
+    display.className = 'roller-name ' + (cls || '');
+    display.innerHTML = html;
+  }
+  function labelHTML(name){
+    if (/号$/.test(name)) return name.replace(/\s*号$/, '') + '<span class="unit">号</span>';
+    return name;
+  }
+  function paintDots(){
+    for (var i = 0; i < ROUNDS; i++){
+      dots[i].className = i < round ? 'done' : (i === round ? 'on' : '');
+    }
+  }
+  function paintHistory(latest){
+    var items = histList.children;
+    for (var i = 0; i < ROUNDS; i++){
+      var li = items[i];
+      var val = li.querySelector('.val');
+      if (i < results.length){
+        li.classList.add('filled');
+        li.classList.toggle('latest', i === latest);
+        val.classList.remove('empty');
+        if (/号$/.test(results[i])){
+          val.innerHTML = results[i].replace(/\s*号$/, '<small>号</small>');
+        } else {
+          val.textContent = results[i];
+        }
+      } else {
+        li.classList.remove('filled', 'latest');
+        val.classList.add('empty');
+        val.textContent = '—';
+      }
+    }
+    histCount.textContent = results.length + ' / ' + ROUNDS;
+  }
+  function paintButton(){
+    if (round >= ROUNDS){
+      drawLabel.textContent = '抽取完成';
+      drawBtn.disabled = true;
+      drawBtn.classList.remove('busy');
+      roundTag.textContent = '四次抽取全部完成';
+      resetBtn.hidden = false;
+    } else {
+      drawBtn.disabled = false;
+      drawLabel.textContent = round === 0 ? '开始抽取' : '抽取第 ' + (round + 1) + ' 次';
+      roundTag.textContent = '第 ' + (round + 1) + ' 次抽取';
+      resetBtn.hidden = round === 0;
+    }
+  }
+
+  /* ================= 彩纸 ================= */
+  function confetti(){
+    var colors = ['#ff9a4a', '#ffd27a', '#ffffff', '#3fb99a', '#c2481c', '#ffe9b0'];
+    var w = drawCard.clientWidth, h = drawCard.clientHeight;
+    for (var i = 0; i < 44; i++){
+      var c = document.createElement('i');
+      c.className = 'confetti';
+      var left = 8 + Math.random() * 84;
+      c.style.left = left + '%';
+      c.style.background = colors[i % colors.length];
+      c.style.width = (6 + Math.random() * 7) + 'px';
+      c.style.height = (10 + Math.random() * 9) + 'px';
+      c.style.setProperty('--dx', ((Math.random() - .5) * 220).toFixed(0) + 'px');
+      c.style.setProperty('--fall', (h + 40).toFixed(0) + 'px');
+      c.style.setProperty('--rot', (Math.random() * 900 - 450).toFixed(0) + 'deg');
+      c.style.animation = 'confettiFall ' + (1.1 + Math.random() * .7).toFixed(2) + 's cubic-bezier(.22,.6,.4,1) ' + (Math.random() * .18).toFixed(2) + 's both';
+      drawCard.appendChild(c);
+      (function(el){ setTimeout(function(){ el.remove(); }, 2300); })(c);
+    }
+  }
+
+  /* ================= 抽取流程 ================= */
+  function startDraw(){
+    if (rolling || round >= ROUNDS) return;
+    rolling = true;
+    drawCard.classList.remove('win');
+    drawBtn.disabled = true;
+    drawBtn.classList.add('busy');
+    drawLabel.textContent = '抽取中…';
+
+    var winner = pickWinner(round);              /* 结果在开始滚动前就已按概率确定 */
+    var t0 = performance.now();
+    var duration = 2350 + Math.random() * 350;
+    var last = -1e9;
+
+    function frame(now){
+      var p = Math.min(1, (now - t0) / duration);
+      var interval = 42 + Math.pow(p, 3.2) * 240;   /* 越接近结束，切换越慢 */
+      if (now - last >= interval && p < 0.94){
+        last = now;
+        var rndName = CANDIDATES[Math.floor(Math.random() * CANDIDATES.length)];
+        fmt(labelHTML(rndName), 'rolling');
+      }
+      if (p < 1){
+        requestAnimationFrame(frame);
+      } else {
+        finishDraw(winner);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function finishDraw(winner){
+    results.push(winner);
+    winnerNote.textContent = (winner === '伍主任') ? '有请伍主任' : '请这位同学起立';
+    fmt(labelHTML(winner), 'won');
+    drawCard.classList.add('win');
+    confetti();
+    round++;
+    rolling = false;
+    paintDots();
+    paintHistory(results.length - 1);
+    paintButton();
+  }
+
+  function resetAll(){
+    if (rolling) return;
+    round = 0;
+    results = [];
+    drawCard.classList.remove('win');
+    winnerNote.textContent = '请这位同学起立';
+    drawCard.querySelectorAll('.confetti').forEach(function(c){ c.remove(); });
+    fmt('？', 'idle');
+    paintDots();
+    paintHistory(-1);
+    paintButton();
+  }
+
+  drawBtn.addEventListener('click', startDraw);
+  resetBtn.addEventListener('click', resetAll);
+
+  window.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if ((k === ' ' || k === 'Spacebar' || k === 'Enter') && !e.target.closest('button,a')){
+      e.preventDefault();
+      startDraw();
+    } else if (k === 'r' || k === 'R'){
+      if (!resetBtn.hidden) resetAll();
+    }
+  });
+
+  /* 初始状态 */
+  paintDots();
+  paintHistory(-1);
+  paintButton();
+})();
+</script>
+</body>
+</html>
