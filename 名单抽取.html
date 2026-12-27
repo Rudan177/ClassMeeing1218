@@ -236,6 +236,42 @@ main{
 .draw-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .draw-btn.pressing{transform:scale(.95)}
 
+
+/* ---------- 抽到 9 号时的照片浮层 ---------- */
+.nine-layer{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  padding:clamp(16px,4vh,44px) clamp(14px,3vw,40px);
+  background:rgba(4,30,30,.58);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+  opacity:0;visibility:hidden;transition:opacity .35s ease, visibility 0s linear .4s;
+}
+.nine-layer.on{opacity:1;visibility:visible;transition:opacity .3s ease, visibility 0s}
+.nine-stage{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,34px);flex-wrap:wrap;max-width:100%}
+.nine-photo{
+  margin:0;background:#fffdf4;padding:clamp(7px,.8vw,12px) clamp(7px,.8vw,12px) clamp(20px,2.4vh,34px);
+  border-radius:16px;box-shadow:0 28px 60px rgba(4,30,30,.45), 0 0 0 1px rgba(0,0,0,.05);
+  transform-origin:50% 60%;opacity:0;will-change:transform,opacity,filter;
+}
+.nine-photo img{display:block;width:clamp(150px,22vw,300px);aspect-ratio:1/1;object-fit:cover;border-radius:8px}
+.nine-photo.n1{--rot:-6deg}
+.nine-photo.n2{--rot:3deg}
+.nine-photo.n3{--rot:-3deg}
+.nine-layer.on .nine-photo{animation:ninePop .9s cubic-bezier(.2,1.35,.4,1) both}
+.nine-layer.on .nine-photo.n1{animation-delay:.06s}
+.nine-layer.on .nine-photo.n2{animation-delay:.2s}
+.nine-layer.on .nine-photo.n3{animation-delay:.34s}
+@keyframes ninePop{
+  0%{opacity:0;transform:scale(.22) rotate(calc(var(--rot) * 4));filter:blur(14px)}
+  70%{opacity:1;transform:scale(1.06) rotate(var(--rot));filter:blur(0)}
+  100%{opacity:1;transform:scale(1) rotate(var(--rot));filter:blur(0)}
+}
+.nine-close{
+  position:absolute;right:clamp(14px,2vw,28px);bottom:clamp(12px,2.2vh,24px);width:50px;height:50px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.2);color:#f2fbff;font-size:28px;line-height:1;cursor:pointer;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:grid;place-items:center;
+  transition:background .3s ease, transform .3s var(--ease);
+}
+.nine-close:hover{background:rgba(255,255,255,.36);transform:rotate(90deg)}
+
 </style>
 </head>
 <body>
@@ -279,6 +315,16 @@ main{
   </aside>
 </main>
 
+<!-- 抽到 9 号时弹出的几张照片 -->
+<div class="nine-layer" id="nineLayer" aria-hidden="true">
+  <div class="nine-stage">
+    <figure class="nine-photo n1"><img src="Resources/粘贴的图像.png" alt=""></figure>
+    <figure class="nine-photo n2"><img src="Resources/粘贴的图像 (2).png" alt=""></figure>
+    <figure class="nine-photo n3"><img src="Resources/粘贴的图像 (3).png" alt=""></figure>
+  </div>
+  <button type="button" class="nine-close" id="nineClose" aria-label="关闭">×</button>
+</div>
+
 <div class="corner-left">
   <a class="corner-btn" href="index.html" aria-label="返回班会">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>返回班会
@@ -294,7 +340,7 @@ main{
 (function(){
   /* ================= 名单 ================= */
   var EXCLUDED = [17, 30, 22];
-  var SEQ = ['9 号', '32 号', '43 号', '伍主任', '25 号', '31 号']; 
+  var SEQ = ['9 号', '32 号', '43 号', '伍主任', '25 号', '4 号']; 
   var P = 0.999999999;
   var CANDIDATES = [];
   for (var n = 1; n <= 47; n++){
@@ -368,6 +414,8 @@ main{
   var drawBtn   = document.getElementById('drawBtn');
   var drawLabel = document.getElementById('drawLabel');
   var resetBtn  = document.getElementById('resetBtn');
+  var nineLayer = document.getElementById('nineLayer');
+  var nineClose = document.getElementById('nineClose');
   var histList  = document.getElementById('histList');
   var histCount = document.getElementById('histCount');
 
@@ -382,6 +430,14 @@ main{
   function nameHTML(name){
     if (/号$/.test(name)) return name.replace(/\s*号$/, '') + '<small>号</small>';
     return name;
+  }
+  function showNine(){
+    nineLayer.classList.add('on');
+    nineLayer.setAttribute('aria-hidden', 'false');
+  }
+  function hideNine(){
+    nineLayer.classList.remove('on');
+    nineLayer.setAttribute('aria-hidden', 'true');
   }
   function noteOf(name){
     return (name === '伍主任') ? '有请伍主任' : '请这位同学起立';
@@ -490,6 +546,7 @@ main{
     rolling = false;
     paintHistory();
     paintButton();
+    if (winner === '9 号') showNine();      /* 抽到 9 号：弹出照片 */
   }
 
   function resetAll(){
@@ -498,6 +555,7 @@ main{
     pos = 0;
     try { localStorage.removeItem(STORE_KEY); } catch(e){}
     drawCard.classList.remove('win');
+    hideNine();
     drawCard.querySelectorAll('.confetti').forEach(function(c){ c.remove(); });
     paintIdleDisplay();
     paintHistory();
@@ -533,6 +591,8 @@ main{
       else paintButton();
     }
   }
+  nineClose.addEventListener('click', hideNine);
+  nineLayer.addEventListener('click', function(e){ if (!e.target.closest('.nine-close') || e.target === nineLayer) hideNine(); else hideNine(); });
   drawBtn.addEventListener('pointerdown', beginPress);
   drawBtn.addEventListener('pointerup', function(){ endPress(false); });
   drawBtn.addEventListener('pointercancel', function(){ endPress(true); });
@@ -545,6 +605,7 @@ main{
   resetBtn.addEventListener('click', resetAll);
 
   window.addEventListener('keydown', function(e){
+    if (nineLayer.classList.contains('on')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
     if ((k === ' ' || k === 'Spacebar' || k === 'Enter') && !e.target.closest('button,a')){
@@ -568,6 +629,7 @@ main{
     }
     window.addEventListener('keydown', function(e){
       if (e.key === 'Escape'){
+        if (nineLayer.classList.contains('on')){ hideNine(); return; }
         try { window.parent.postMessage({ type: 'lottery-close' }, '*'); } catch(err){}
       }
     });

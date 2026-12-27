@@ -1267,77 +1267,46 @@ body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progres
 
 
 /* ============================================================
-   第 13 页：标题下方文字的特殊入场动画 + 豆包图标尺寸
+   第 13 页：标题下方每一段文字依次「放大出现 → 缩小归位」，再显示下一段
    ============================================================ */
-#s12 .end-lines p{opacity:0;will-change:transform,opacity,filter,clip-path}
-#s12.is-active .end-lines p:nth-child(1){animation:endL1 1.05s var(--ease) .92s both}
-#s12.is-active .end-lines p:nth-child(2){animation:endL2 1.05s var(--ease) 1.10s both}
-#s12.is-active .end-lines p:nth-child(3){animation:endL3 1.15s var(--ease) 1.28s both}
-#s12.is-active .end-lines p:nth-child(4){animation:endL4 1.15s var(--ease) 1.46s both}
-/* 立德：从左滑入、轻微倾斜、失焦到清晰 */
-@keyframes endL1{
-  0%{opacity:0;transform:translate3d(-78px,14px,0) rotate(-2.6deg) scale(.9);filter:blur(16px)}
-  58%{opacity:1;filter:blur(0)}
-  100%{opacity:1;transform:none;filter:blur(0)}
+#s12 .end-lines p,
+#s12 .end-wish,
+#s12 .end-thanks{opacity:0;transform-origin:50% 50%;will-change:transform,opacity,filter}
+#s12 .end-lines p{position:relative;z-index:2}
+#s12 .end-wish{z-index:3}
+#s12 .end-thanks{z-index:3}
+
+#s12.is-active .end-lines p:nth-child(1){animation:paraBig .95s cubic-bezier(.22,1,.36,1) .65s both}
+#s12.is-active .end-lines p:nth-child(2){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 1.60s both}
+#s12.is-active .end-lines p:nth-child(3){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 2.55s both}
+#s12.is-active .end-lines p:nth-child(4){animation:paraBig .95s cubic-bezier(.22,1,.36,1) 3.50s both}
+#s12.is-active .end-wish{animation:paraBigWish 1s cubic-bezier(.22,1,.36,1) 4.45s both}
+#s12.is-active .end-thanks{animation:paraBigThanks 1s cubic-bezier(.22,1,.36,1) 5.50s both}
+
+/* 四句释义：放大到 1.5 倍出现，停一下，再缩回正常大小 */
+@keyframes paraBig{
+  0%{opacity:0;transform:scale(1.75);filter:blur(16px)}
+  30%{opacity:1;transform:scale(1.5);filter:blur(0)}
+  58%{opacity:1;transform:scale(1.5);filter:blur(0)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
 }
-/* 启新程：从右滑入、反向倾斜 */
-@keyframes endL2{
-  0%{opacity:0;transform:translate3d(78px,14px,0) rotate(2.6deg) scale(.9);filter:blur(16px)}
-  58%{opacity:1;filter:blur(0)}
-  100%{opacity:1;transform:none;filter:blur(0)}
+/* 寄语：放大到 1.38 倍出现，再缩回 */
+@keyframes paraBigWish{
+  0%{opacity:0;transform:scale(1.62);filter:blur(18px)}
+  30%{opacity:1;transform:scale(1.38);filter:blur(0)}
+  58%{opacity:1;transform:scale(1.38);filter:blur(0)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
 }
-/* 六星闪耀：从下方弹起、带过冲回弹 */
-@keyframes endL3{
-  0%{opacity:0;transform:translate3d(0,40px,0) scale(.78);filter:blur(18px)}
-  55%{opacity:1;transform:translate3d(0,-8px,0) scale(1.07);filter:blur(0)}
-  78%{transform:translate3d(0,3px,0) scale(.975)}
-  100%{opacity:1;transform:none;filter:blur(0)}
-}
-/* 朝阳：像光扫过一样从左向右揭开 */
-@keyframes endL4{
-  0%{opacity:0;clip-path:inset(0 100% 0 0 round 16px);transform:translate3d(0,18px,0);filter:blur(10px)}
-  45%{opacity:1;filter:blur(0)}
-  100%{opacity:1;clip-path:inset(0 -2px 0 0 round 16px);transform:none;filter:blur(0)}
-}
-/* 寄语：字间距收拢 + 放大清晰 + 金光在“星光成炬，向阳而生”上呼吸 */
-#s12.is-active .end-wish{animation:endWishIn 1.4s var(--ease) 1.82s both}
-@keyframes endWishIn{
-  0%{opacity:0;transform:translate3d(0,28px,0) scale(.88);filter:blur(18px);letter-spacing:.24em}
-  58%{opacity:1;filter:blur(0);letter-spacing:.09em}
-  100%{opacity:1;transform:none;filter:blur(0);letter-spacing:.04em}
-}
-#s12.is-active .end-wish em{display:inline-block;animation:emShine 2.4s ease-in-out 3.3s infinite alternate}
-@keyframes emShine{
-  0%{text-shadow:0 0 0 rgba(255,154,74,0);transform:none}
-  100%{text-shadow:0 0 16px rgba(255,150,70,.55), 0 0 34px rgba(255,205,125,.45);transform:scale(1.04)}
-}
-/* 谢谢大家：字从散开到收拢，两侧亮线向中间汇合后再展开 */
-#s12.is-active .end-thanks{animation:endThanksIn 1.25s cubic-bezier(.16,1,.3,1) 2.32s both}
-@keyframes endThanksIn{
-  0%{opacity:0;letter-spacing:.85em;filter:blur(12px);transform:translate3d(0,12px,0) scale(.92)}
-  60%{opacity:1;filter:blur(0)}
-  100%{opacity:1;letter-spacing:.24em;filter:blur(0);transform:none}
-}
-#s12 .end-thanks{display:inline-flex;align-items:center;align-self:center;gap:clamp(10px,1.2vw,20px)}
-#s12 .end-thanks::before,#s12 .end-thanks::after{
-  content:'';display:block;height:1.5px;width:0;border-radius:2px;opacity:0;
-}
-#s12 .end-thanks::before{background:linear-gradient(90deg,rgba(255,154,74,0),var(--sun))}
-#s12 .end-thanks::after{background:linear-gradient(90deg,var(--sun),rgba(255,154,74,0))}
-#s12.is-active .end-thanks::before,#s12.is-active .end-thanks::after{
-  animation:thanksLineGrow 1.05s var(--ease) 2.78s both;
-}
-@keyframes thanksLineGrow{
-  0%{width:0;opacity:0}
-  100%{width:clamp(34px,4.6vw,82px);opacity:1}
+/* 谢谢大家：放大到约 1.95 倍出现，再缩回 */
+@keyframes paraBigThanks{
+  0%{opacity:0;transform:scale(2.4);filter:blur(14px)}
+  30%{opacity:1;transform:scale(1.95);filter:blur(0)}
+  58%{opacity:1;transform:scale(1.95);filter:blur(0)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
 }
 @media (prefers-reduced-motion:reduce){
-  #s12 .end-lines p,#s12 .end-wish,#s12 .end-thanks{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
-  #s12 .end-wish em{animation:none!important}
-  #s12 .end-thanks::before,#s12 .end-thanks::after{animation:none!important;width:clamp(34px,4.6vw,82px)!important;opacity:1!important}
+  #s12 .end-lines p,#s12 .end-wish,#s12 .end-thanks{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 }
-
-
 .tool-ico img.doubao-face{width:86%;height:86%;object-fit:cover;border-radius:50%;display:block;box-shadow:0 2px 8px rgba(4,52,50,.18)}
 </style>
 </head>
