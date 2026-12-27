@@ -1246,6 +1246,25 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
 
 .corner-home a.corner-btn{text-decoration:none}
 #lotteryLink{background:rgba(255,255,255,.5)}
+
+/* ---------- 名单抽取：iframe 悬浮在当前页上 ---------- */
+.lottery-layer{
+  position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;
+  padding:clamp(8px,1.6vh,20px) clamp(8px,1.6vw,22px);
+  background:rgba(4,34,32,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  opacity:0;visibility:hidden;transition:opacity .35s ease, visibility 0s linear .45s;
+}
+.lottery-layer.on{opacity:1;visibility:visible;transition:opacity .3s ease, visibility 0s}
+.lottery-shell{
+  width:100%;height:100%;border-radius:30px;overflow:hidden;background:#86e2d1;
+  box-shadow:0 40px 100px rgba(4,36,34,.45), 0 0 0 1px rgba(255,255,255,.55);
+  transform:scale(.955) translateY(16px);opacity:.6;
+  transition:transform .6s var(--ease), opacity .45s ease;
+}
+.lottery-layer.on .lottery-shell{transform:none;opacity:1}
+.lottery-frame{width:100%;height:100%;border:0;display:block;background:#86e2d1}
+body.lottery-open .hud,body.lottery-open .corner-home,body.lottery-open .progress{opacity:0;pointer-events:none}
+
 </style>
 </head>
 <body class="on-cover">
@@ -1642,6 +1661,13 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
   </button>
 </div>
 
+<!-- 名单抽取：iframe 悬浮在页面上方（不会离开当前页） -->
+<div class="lottery-layer" id="lotteryLayer" aria-hidden="true">
+  <div class="lottery-shell">
+    <iframe class="lottery-frame" id="lotteryFrame" title="班级名单抽取" src="about:blank"></iframe>
+  </div>
+</div>
+
 <div class="overlay" id="overlay" data-type="video" aria-hidden="true">
   <button class="ov-close" type="button" data-close aria-label="关闭并返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
@@ -1867,6 +1893,30 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
     homeBackBtn.hidden = !(onCover && homeFrom !== null);       /* 只有经“回到封面”进入时才显示“回退” */
   }
 
+  /* ---- 名单抽取：iframe 悬浮在当前页上，返回时再露出原页面 ---- */
+  var lotteryLayer = document.getElementById('lotteryLayer');
+  var lotteryFrame = document.getElementById('lotteryFrame');
+  var lotteryLink = document.getElementById('lotteryLink');
+  var lotteryOpen = false, lotteryLoaded = false;
+
+  function openLottery(e){
+    if (e) e.preventDefault();
+    if (lotteryOpen || modalOpen || interludeOn || busy) return;
+    if (!lotteryLoaded){ lotteryFrame.src = '名单抽取.html'; lotteryLoaded = true; }
+    lotteryOpen = true;
+    lotteryLayer.classList.add('on');
+    lotteryLayer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lottery-open');
+    setTimeout(function(){ try { lotteryFrame.focus(); } catch(err){} }, 80);
+  }
+  function closeLottery(){
+    if (!lotteryOpen) return;
+    lotteryOpen = false;
+    lotteryLayer.classList.remove('on');
+    lotteryLayer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lottery-open');
+  }
+
   function playInterlude(next){
     if (interludeOn) return;
     interludeOn = true;
@@ -1930,7 +1980,7 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
   }
 
   function step(dir){
-    if (modalOpen) return;
+    if (modalOpen || lotteryOpen) return;
     var now = Date.now();
     if (busy || now < lockUntil) return;
     lockUntil = now + 260;      /* 滚轮惯性 / 连按保护 */
@@ -1940,6 +1990,7 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
   /* ---- 键盘 ---- */
   window.addEventListener('keydown', function(e){
     if (modalOpen){ if (e.key === 'Escape') closeOverlay(); return; }
+    if (lotteryOpen) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
     if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Spacebar' || k === 'Enter'){ e.preventDefault(); step(1); }
@@ -1953,7 +2004,7 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
      同一串事件里只允许翻一页，直到滚轮停下来超过 GAP 毫秒。 */
   var WHEEL_GAP = 240, wheelAcc = 0, wheelLast = -1e9, wheelConsumed = false;
   window.addEventListener('wheel', function(e){
-    if (modalOpen) return;
+    if (modalOpen || lotteryOpen) return;
     e.preventDefault();
     if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     var now = performance.now();
@@ -1996,6 +2047,12 @@ body.modal-open .corner-home{opacity:0;pointer-events:none}
     var target = homeFrom;
     homeFrom = null;
     goTo(target, false, true);
+  });
+
+  /* ---- 名单抽取入口：点击后在当前页上方弹出 iframe ---- */
+  lotteryLink.addEventListener('click', openLottery);
+  window.addEventListener('message', function(e){
+    if (e.source === lotteryFrame.contentWindow && e.data && e.data.type === 'lottery-close') closeLottery();
   });
 
   /* ---- 初始页：支持 #s8 ---- */
