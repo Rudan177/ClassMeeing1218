@@ -90,19 +90,6 @@ main{
 }
 .draw-card.win::before{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 .draw-card.win{box-shadow:0 26px 70px rgba(194,72,28,.20), 0 0 0 2px rgba(255,210,122,.6) inset, inset 0 1px 0 rgba(255,255,255,.6)}
-.round-row{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;z-index:2}
-.round-tag{
-  font-family:var(--serif);font-weight:900;font-size:clamp(16px,1.55vw,26px);letter-spacing:.08em;color:var(--ink);
-  padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.42);border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
-}
-.dots{display:flex;gap:10px}
-.dots i{
-  width:clamp(28px,2.6vw,40px);height:7px;border-radius:99px;background:rgba(5,42,39,.14);transition:background .45s ease, transform .45s var(--ease);
-}
-.dots i.on{background:rgba(5,42,39,.42)}
-.dots i.done{background:linear-gradient(90deg,var(--sun),var(--gold))}
-
 .roller{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
 .roller-name{
   font-family:var(--serif);font-weight:900;font-size:clamp(72px,11.5vw,178px);line-height:1.05;letter-spacing:.02em;
@@ -212,6 +199,36 @@ main{
   .roller-name.rolling{animation:none;filter:none}
   .roller-name.won{animation:none}
 }
+
+/* ---------- 无限抽取版式 ---------- */
+.draw-card{justify-content:center;gap:clamp(18px,4.2vh,48px)}
+.hist-list{
+  list-style:none;display:flex;flex-direction:column;gap:clamp(8px,1.25vh,13px);flex:1;min-height:0;
+  overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(5,42,39,.2) transparent;
+}
+.hist-list::-webkit-scrollbar{width:6px}
+.hist-list::-webkit-scrollbar-thumb{background:rgba(5,42,39,.18);border-radius:99px}
+.hist-list li{
+  display:flex;align-items:center;gap:clamp(10px,1.1vw,16px);flex:none;
+  padding:clamp(9px,1.35vh,15px) clamp(12px,1.2vw,20px);border-radius:20px;
+  background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.5);
+  transition:background .4s ease, box-shadow .4s ease, transform .45s var(--ease);
+}
+.hist-list li::before{
+  content:'';width:9px;height:9px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--sun),var(--gold));box-shadow:0 0 0 4px rgba(255,154,74,.16);
+}
+.hist-list li .val{font-family:var(--serif);font-weight:900;font-size:clamp(20px,2vw,32px);letter-spacing:.04em;color:var(--ink);white-space:nowrap;display:inline-flex;align-items:baseline}
+.hist-list li .val small{font-family:var(--sans);font-weight:700;font-size:.5em;margin-left:.22em;color:var(--ink-soft);letter-spacing:.04em}
+.hist-list li.latest{background:rgba(255,244,220,.8);box-shadow:0 12px 28px rgba(194,72,28,.14)}
+.hist-list li.latest .val{color:var(--accent)}
+.hist-list li.latest .val small{color:var(--accent)}
+.hist-list li.hist-empty{
+  justify-content:center;background:none;border:0;box-shadow:none;color:rgba(5,42,39,.34);
+  font-size:clamp(12px,1vw,15px);font-weight:600;letter-spacing:.1em;padding:26px 0;
+}
+.hist-list li.hist-empty::before{display:none}
+
 </style>
 </head>
 <body>
@@ -227,15 +244,11 @@ main{
 <header>
   <span class="kicker">班级名单抽取</span>
   <h1>名单抽取</h1>
-  <p class="pool">1–47 号（不含 17、30、22 号）＋ 伍主任</p>
+  <p class="pool">全班同学 ＋ 伍主任</p>
 </header>
 
 <main>
   <section class="draw-card glass" id="drawCard">
-    <div class="round-row">
-      <span class="round-tag" id="roundTag">第 1 次抽取</span>
-      <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-    </div>
 
     <div class="roller">
       <div class="roller-name idle" id="display" aria-live="polite">？</div>
@@ -251,14 +264,9 @@ main{
   <aside class="history glass">
     <div class="hist-head">
       <span class="hist-title">抽取记录</span>
-      <span class="hist-count" id="histCount">0 / 4</span>
+      <span class="hist-count" id="histCount">0 人</span>
     </div>
-    <ol class="hist-list" id="histList">
-      <li data-r="0"><b>第 1 次</b><span class="val empty">—</span></li>
-      <li data-r="1"><b>第 2 次</b><span class="val empty">—</span></li>
-      <li data-r="2"><b>第 3 次</b><span class="val empty">—</span></li>
-      <li data-r="3"><b>第 4 次</b><span class="val empty">—</span></li>
-    </ol>
+    <ul class="hist-list" id="histList"></ul>
   </aside>
 </main>
 
@@ -277,29 +285,32 @@ main{
 (function(){
   /* ================= 抽取范围与各轮概率 ================= */
   var EXCLUDED = [17, 30, 22];
-  var TARGETS  = ['9 号', '32 号', '43 号', '伍主任'];   /* 每轮 90% 的对象 */
-  var ROUNDS   = TARGETS.length;
+  var TARGETS  = ['9 号', '32 号', '43 号', '伍主任'];   /* 前 4 抽分别 99.9999999% 命中，之后纯随机 */
+  var PROB     = 0.999999999;                            /* 99.9999999% */
   var CANDIDATES = [];
   for (var n = 1; n <= 47; n++){
     if (EXCLUDED.indexOf(n) === -1) CANDIDATES.push(n + ' 号');
   }
   CANDIDATES.push('伍主任');
 
-  /* 第 r 轮：Math.random() < 0.90 命中该轮目标；否则在“其余所有人”里等概率取一个 */
-  function pickWinner(r){
-    var target = TARGETS[r];
-    var roll = Math.random();
-    if (roll < 0.90) return target;
-    var others = CANDIDATES.filter(function(c){ return c !== target; });
-    var k = Math.floor(Math.random() * others.length);
-    if (k >= others.length) k = others.length - 1;
-    return others[k];
+  /* 前 4 抽：按指定比例依次命中；之后：所有人纯随机、等概率 */
+  function pickWinner(drawIndex){
+    if (drawIndex < TARGETS.length){
+      var target = TARGETS[drawIndex];
+      if (Math.random() < PROB) return target;
+      /* 极小概率落到“其余所有人”，他们均摊剩下的 0.0000001% */
+      var others = CANDIDATES.filter(function(c){ return c !== target; });
+      var k = Math.floor(Math.random() * others.length);
+      if (k >= others.length) k = others.length - 1;
+      return others[k];
+    }
+    var j = Math.floor(Math.random() * CANDIDATES.length);
+    if (j >= CANDIDATES.length) j = CANDIDATES.length - 1;
+    return CANDIDATES[j];
   }
 
   /* ================= DOM ================= */
   var drawCard  = document.getElementById('drawCard');
-  var roundTag  = document.getElementById('roundTag');
-  var dots      = document.getElementById('dots').children;
   var display   = document.getElementById('display');
   var winnerNote= document.getElementById('winnerNote');
   var drawBtn   = document.getElementById('drawBtn');
@@ -308,7 +319,7 @@ main{
   var histList  = document.getElementById('histList');
   var histCount = document.getElementById('histCount');
 
-  var round = 0;          /* 已完成的抽取次数 */
+  var drawCount = 0;      /* 已完成抽取次数，可一直累加 */
   var rolling = false;
   var results = [];
 
@@ -320,57 +331,38 @@ main{
     if (/号$/.test(name)) return name.replace(/\s*号$/, '') + '<span class="unit">号</span>';
     return name;
   }
-  function paintDots(){
-    for (var i = 0; i < ROUNDS; i++){
-      dots[i].className = i < round ? 'done' : (i === round ? 'on' : '');
-    }
+  function nameHTML(name){
+    if (/号$/.test(name)) return name.replace(/\s*号$/, '') + '<small>号</small>';
+    return name;
   }
-  function paintHistory(latest){
-    var items = histList.children;
-    for (var i = 0; i < ROUNDS; i++){
-      var li = items[i];
-      var val = li.querySelector('.val');
-      if (i < results.length){
-        li.classList.add('filled');
-        li.classList.toggle('latest', i === latest);
-        val.classList.remove('empty');
-        if (/号$/.test(results[i])){
-          val.innerHTML = results[i].replace(/\s*号$/, '<small>号</small>');
-        } else {
-          val.textContent = results[i];
-        }
-      } else {
-        li.classList.remove('filled', 'latest');
-        val.classList.add('empty');
-        val.textContent = '—';
-      }
+  function paintHistory(){
+    histCount.textContent = results.length + ' 人';
+    if (!results.length){
+      histList.innerHTML = '<li class="hist-empty">还没有抽取记录</li>';
+      return;
     }
-    histCount.textContent = results.length + ' / ' + ROUNDS;
+    var html = '';
+    for (var i = results.length - 1; i >= 0; i--){
+      html += '<li' + (i === results.length - 1 ? ' class="latest"' : '') + '><span class="val">' + nameHTML(results[i]) + '</span></li>';
+    }
+    histList.innerHTML = html;
+    histList.scrollTop = 0;
   }
   function paintButton(){
-    if (round >= ROUNDS){
-      drawLabel.textContent = '抽取完成';
-      drawBtn.disabled = true;
-      drawBtn.classList.remove('busy');
-      roundTag.textContent = '四次抽取全部完成';
-      resetBtn.hidden = false;
-    } else {
-      drawBtn.disabled = false;
-      drawLabel.textContent = round === 0 ? '开始抽取' : '抽取第 ' + (round + 1) + ' 次';
-      roundTag.textContent = '第 ' + (round + 1) + ' 次抽取';
-      resetBtn.hidden = round === 0;
-    }
+    drawLabel.textContent = rolling ? '抽取中…' : (drawCount === 0 ? '开始抽取' : '继续抽取');
+    drawBtn.disabled = rolling;
+    drawBtn.classList.toggle('busy', rolling);
+    resetBtn.hidden = (drawCount === 0 && !rolling && results.length === 0);
   }
 
   /* ================= 彩纸 ================= */
   function confetti(){
     var colors = ['#ff9a4a', '#ffd27a', '#ffffff', '#3fb99a', '#c2481c', '#ffe9b0'];
-    var w = drawCard.clientWidth, h = drawCard.clientHeight;
+    var h = drawCard.clientHeight;
     for (var i = 0; i < 44; i++){
       var c = document.createElement('i');
       c.className = 'confetti';
-      var left = 8 + Math.random() * 84;
-      c.style.left = left + '%';
+      c.style.left = (8 + Math.random() * 84) + '%';
       c.style.background = colors[i % colors.length];
       c.style.width = (6 + Math.random() * 7) + 'px';
       c.style.height = (10 + Math.random() * 9) + 'px';
@@ -385,14 +377,12 @@ main{
 
   /* ================= 抽取流程 ================= */
   function startDraw(){
-    if (rolling || round >= ROUNDS) return;
+    if (rolling) return;
     rolling = true;
     drawCard.classList.remove('win');
-    drawBtn.disabled = true;
-    drawBtn.classList.add('busy');
-    drawLabel.textContent = '抽取中…';
+    paintButton();
 
-    var winner = pickWinner(round);              /* 结果在开始滚动前就已按概率确定 */
+    var winner = pickWinner(drawCount);          /* 结果在开始滚动前就已按规则确定 */
     var t0 = performance.now();
     var duration = 2350 + Math.random() * 350;
     var last = -1e9;
@@ -416,27 +406,25 @@ main{
 
   function finishDraw(winner){
     results.push(winner);
+    drawCount++;
     winnerNote.textContent = (winner === '伍主任') ? '有请伍主任' : '请这位同学起立';
     fmt(labelHTML(winner), 'won');
     drawCard.classList.add('win');
     confetti();
-    round++;
     rolling = false;
-    paintDots();
-    paintHistory(results.length - 1);
+    paintHistory();
     paintButton();
   }
 
   function resetAll(){
     if (rolling) return;
-    round = 0;
+    drawCount = 0;
     results = [];
     drawCard.classList.remove('win');
     winnerNote.textContent = '请这位同学起立';
     drawCard.querySelectorAll('.confetti').forEach(function(c){ c.remove(); });
     fmt('？', 'idle');
-    paintDots();
-    paintHistory(-1);
+    paintHistory();
     paintButton();
   }
 
@@ -455,8 +443,7 @@ main{
   });
 
   /* 初始状态 */
-  paintDots();
-  paintHistory(-1);
+  paintHistory();
   paintButton();
 })();
 </script>
